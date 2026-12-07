@@ -1,0 +1,631 @@
+<meta charset="utf-8">
+<title>Core System Design</title>
+<style>
+  :root {
+    --ground: #FAF9F6;
+    --surface: #F1EFEA;
+    --ink: #1F2125;
+    --ink-soft: #56534D;
+    --line: #DAD6CE;
+    --accent: #3D5A73;
+    --accent-soft: #E3EAF0;
+    --warn: #B3392B;
+    --warn-soft: #F3E3E0;
+    --code-bg: #ECEAE4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #17181B;
+      --surface: #1F2125;
+      --ink: #E8E6E1;
+      --ink-soft: #A9A59D;
+      --line: #35383E;
+      --accent: #8FA3B5;
+      --accent-soft: #232A31;
+      --warn: #E06A55;
+      --warn-soft: #3A2622;
+      --code-bg: #24262B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #17181B;
+    --surface: #1F2125;
+    --ink: #E8E6E1;
+    --ink-soft: #A9A59D;
+    --line: #35383E;
+    --accent: #8FA3B5;
+    --accent-soft: #232A31;
+    --warn: #E06A55;
+    --warn-soft: #3A2622;
+    --code-bg: #24262B;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    font-size: 1.0rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .page { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  h1, h2, h3 { font-family: Cambria, Georgia, "Times New Roman", serif; text-wrap: balance; line-height: 1.2; }
+  h1 { font-size: 2.3rem; margin: 0.4rem 0 0.6rem; }
+  h2 { font-size: 1.5rem; margin: 3rem 0 0.8rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  h2 .secno { color: var(--accent); margin-right: 0.5rem; font-size: 1.1rem; vertical-align: 0.08rem; }
+  h3 { font-size: 1.1rem; margin: 1.6rem 0 0.5rem; }
+  p { margin: 0.7rem 0; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem;
+    color: var(--accent); font-weight: 600;
+  }
+  .ribbon {
+    display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-items: baseline;
+    border-block: 1px solid var(--line); padding: 0.6rem 0; margin: 1.4rem 0 2rem;
+    font-size: 0.84rem; color: var(--ink-soft);
+  }
+  .ribbon b { color: var(--ink); font-weight: 600; }
+  .status-chip {
+    background: var(--accent); color: var(--ground); border-radius: 2px;
+    padding: 0.1rem 0.55rem; font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 0.88em; background: var(--code-bg); border-radius: 3px; padding: 0.08em 0.35em;
+  }
+  pre {
+    overflow-x: auto; background: var(--code-bg); border-radius: 3px;
+    padding: 0.6rem 0.8rem; margin: 0.8rem 0;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 0.82rem; line-height: 1.5;
+  }
+  ul, ol { padding-left: 1.2rem; }
+  li { margin: 0.4rem 0; }
+  .quiet { color: var(--ink-soft); font-size: 0.9rem; }
+  s, .scratch { text-decoration: line-through; text-decoration-color: var(--warn); background: var(--warn-soft); color: var(--warn); border-radius: 3px; padding: 0.05em 0.3em; }
+  ins { text-decoration: none; background: var(--accent); color: var(--ground); border-radius: 3px; padding: 0.05em 0.3em; font-weight: 600; }
+  .amendment {
+    border: 2px solid var(--warn); border-radius: 4px; padding: 0.8rem 1.1rem;
+    margin: 1.2rem 0; background: var(--warn-soft);
+  }
+  .signoff {
+    border: 2px solid var(--line); border-radius: 4px; padding: 0.9rem 1.1rem;
+    margin-top: 3rem; background: var(--surface);
+  }
+  table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: left; font-size: 0.93rem; }
+  th { background: var(--surface); font-weight: 600; }
+  /* alignment review marks — against ENTITY_BEHAVIOR.html */
+  mark.conflict, .conflict { background: #F6B4AE; color: inherit; border-radius: 2px; padding: 0.02em 0.12em; }
+  mark.redundant, .redundant { background: #F9D48F; color: inherit; border-radius: 2px; padding: 0.02em 0.12em; }
+  mark .iter { font-size: 0.68em; vertical-align: super; font-weight: 700; margin-left: 0.15em; font-family: sans-serif; }
+  /* alignment review notes — one per marked statement, set directly beneath it */
+  .review-note { display: block; border-left: 4px solid var(--warn); background: var(--surface); border-radius: 0 3px 3px 0; padding: 0.4rem 0.8rem; margin: 0.3rem 0 0.7rem; font-size: 0.86rem; line-height: 1.5; }
+  .review-note .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.7rem; font-weight: 700; color: var(--warn); margin-right: 0.4rem; }
+  .review-note.redundant { border-left-color: #C98A1B; background: var(--surface); padding: 0.4rem 0.8rem; }
+  .review-note.redundant .label { color: #C98A1B; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) mark.conflict, :root:not([data-theme="light"]) .conflict { background: #7A2E28; }
+    :root:not([data-theme="light"]) mark.redundant, :root:not([data-theme="light"]) .redundant { background: #7A5A1E; }
+  }
+  :root[data-theme="dark"] mark.conflict, :root[data-theme="dark"] .conflict { background: #7A2E28; }
+  :root[data-theme="dark"] mark.redundant, :root[data-theme="dark"] .redundant { background: #7A5A1E; }
+</style>
+
+<div class="page">
+
+<span class="eyebrow">Development instructions · the card system</span>
+<h1>Core System Design</h1>
+<div class="ribbon">
+  <span class="status-chip">Deprecated</span>
+  <span>Archived: <b>2026-11-29</b></span>
+  <span>Authored: <b>2026-08-23</b></span>
+  <span>Signed off: <b>2026-08-23</b></span>
+  <span>Replaces: <b>CARD_INSTRUCTIONS.html (retired to record)</b></span>
+  <span>Reference: <b>MUTATION_SYSTEM_DESIGN.html — <mark class="conflict" title="EB scope: a third document rules entity behavior.">one system, two documents</mark></b></span>
+</div>
+
+<p><mark class="redundant" title="EB scope: the entity system — the entity, its containers, its effects, the trigger, the targeting.">Scope: the card types and their built-in effects, containers and housing, the
+board, the target resolver, the play road, abilities, the event structure, and
+conditions.</mark> The write machinery these run on is the Mutation System Design.</p>
+
+<h2 class="scratch"><span class="secno">§1</span> Entity types</h2>
+
+<p class="scratch">The class hierarchy:</p>
+<ul class="scratch">
+  <li><mark class="conflict" title="EB §2: one class carries every entity; the kind is a value on it."><code>GameEntity</code> is the root.</mark> <mark class="redundant" title="EB §4, §6.">Every GameEntity holds effects, bears
+      stats, holds a container map (§2) declaring <code>contained</code>,</mark>
+      <mark class="conflict" title="EB §6: the owner is a value — player, opponent, game — not a Side reference.">bears the allegiance (below),</mark> and
+      <mark class="redundant" title="EB §4.">bears a back-reference to the world it lives in.</mark></li>
+  <li><mark class="conflict" title="EB §2: no class hierarchy; seven kinds as values on one class, their bearings in the template (§12).">Extending <code>GameEntity</code> directly: <code>Game</code> (bears the
+      base rules and their stats), <code>Side</code> (declares the
+      <code>deck</code>, <code>hand</code>, <code>graveyard</code>, and
+      <code>board</code> containers; mana is a stat on it), <code>Relic</code>,
+      <code>Status</code>, <code>Slot</code>, and <code>Card</code>.</mark></li>
+  <li><mark class="conflict" title="EB §2, §12: unit and spell are kinds; a card is an entity of a kind listing cost; no Card class."><code>Card</code> has two kinds: <code>Unit</code> and <code>Spell</code>,
+      each extending <code>Card</code>.</mark></li>
+</ul>
+
+<p class="scratch"> <mark class="redundant" title="EB §1, §4.">The world is the object entities live in;<span class="iter">v1</span></mark> <mark class="conflict" title="EB §6: a slot holds no coordinate; its position follows from its index in the board container, mapped by BoardGeometry. No BoardManager.">it embeds
+the BoardManager (§3),</mark> <mark class="redundant" title="EB §9 targeting: rolls draw from the world's seeded rng.">owns the presentation outlet and the seeded rng (Mutation §10–§11),<span class="iter">v3</span></mark>
+<mark class="redundant" title="EB §4.">and is what simulation copies.</mark></p>
+
+<p class="scratch"><mark class="conflict" title="EB §6: ownership names the owner value; this paragraph's subject is housing."><b>Ownership.</b></mark> The world holds the Game as a plain member. <mark class="redundant" title="EB §12: where each kind lives.">The Game houses the
+two Sides in its container <code>sides</code>; each Side houses its relics in
+its container <code>relics</code>. Every other entity is reached through the
+containers already stated: a Side's zones and board, a slot's
+<code>slotted_unit</code>, an entity's <code>contained</code>.</mark></p>
+
+<p class="scratch"><mark class="conflict" title="EB §6: the owner is a value, stamped at construction; not a reference to a Side."><b>Allegiance.</b> Every entity bears a member referencing the
+<code>Side</code> it belongs to, stamped at construction as a birth fact and
+never rewritten.</mark> <mark class="conflict" title="EB §6: an entity's side is the side entity bearing the same owner value.">The read "the holder's side" — the pay mutator's recipient
+among its users — returns this member.</mark> <mark class="conflict" title="EB §4: the owner is a value and copies unchanged.">World copies remap it under the
+established reference discipline.</mark> <mark class="redundant" title="EB §6: ownership is identity, not position.">Allegiance is identity, not position:
+housing may place an entity anywhere; whose it is does not move with
+it (§3).</mark></p>
+
+<p class="scratch"><mark class="conflict" title="EB §1, §10, §12: the appointed effects are behaviors — authored data named in the template entry, not fixed machinery.">Each type embeds fixed machinery; content authors only the fields those effects
+declare authored (§5, §6):</mark></p>
+<ul class="scratch">
+  <li><mark class="conflict" title="EB §12: no Card kind; unit and spell each author their own play."><code>Card</code>: the play effect (§5) and the payability query.</mark></li>
+  <li><mark class="conflict" title="EB §12: unit's appointed effects are the play, the main action, the burial, Move."><code>Unit</code>: the main action, the target poll, the placement effect,
+      and the unit's burial effect (§6).</mark></li>
+  <li><mark class="redundant" title="EB §12: spell's appointed effects are the play and the burial."><code>Spell</code>: the spell's burial effect (§6).</mark></li>
+</ul>
+
+<p class="scratch"><mark class="conflict" title="EB §6: a slot holds no coordinate.">A <code>Slot</code>'s coordinate — row and column within its half — is set at
+construction and never changes.</mark>  <mark class="conflict" title="EB §6: an entity's side is the side entity bearing the same owner value; a slot bears an owner like any entity.">A slot's
+side is the side owning the <code>board</code> container that houses it (§3).</mark></p>
+
+<p class="scratch"><mark class="redundant" title="EB §9 targeting: conditions narrow every entity in the world.">Any <code>GameEntity</code> is a legal target. Narrowing is done by resolver
+conditions (§4).</mark></p>
+
+<h2 class="scratch"><span class="secno">§2</span> Containers and housing</h2>
+
+<p class="scratch"><mark class="redundant" title="EB §6.">There is one <code>Container</code> class for every use. Its members:
+<b>owner</b> (<code>GameEntity</code>), <b>name</b> (<code>StringName</code>),
+and <b>members</b> (ordered <code>Array[GameEntity]</code>). It accepts any
+GameEntity; membership legality is enforced by the procedures that write it.</mark></p>
+
+<p class="scratch"><b>The container map.</b> <mark class="redundant" title="EB §6.">An entity holds its containers in one map, name →
+Container — the same model as stats: identified by StringName, declared per
+type, accessed generically.</mark> The two reads: fetch by name
+(<code>get_container("deck")</code>) and enumerate
+(<code>get_container_list()</code>).
+<mark class="redundant" title="EB §6: Container bears name; the entity holds its containers in one map.">The container's <code>name</code> member duplicates its map key; the membership
+primitives maintain both.<span class="iter">v1</span></mark></p>
+
+<p class="scratch"><b>Declaration.</b> <mark class="conflict" title="EB §2: the template entry states the container names and stat ids per kind; no type declares.">Each entity type declares the container names it bears,
+as it declares its stat ids.</mark> <mark class="redundant" title="EB §12: the template entries."><code>GameEntity</code> declares
+<code>contained</code>, so every entity bears it; the Game declares
+<code>sides</code>; a Side additionally declares <code>deck</code>,
+<code>hand</code>, <code>graveyard</code>, <code>board</code> (§3), and
+<code>relics</code>; a Slot declares <code>slotted_unit</code>.</mark> <mark class="conflict" title="EB §2, §3: the template entry states what a kind bears; loading validates against it; no subject type declares.">Parse
+refuses a container name the authored subject type does not declare.<span class="iter">v1</span></mark></p>
+
+<p class="scratch"><b>Occupancy.</b> <mark class="redundant" title="EB §12: a unit on the board lives in a slot's slotted_unit; fielded as ruled.">A unit is fielded in a slot when it is a member of that
+slot's <code>slotted_unit</code> container.</mark>  Current content fields one unit per slot; the mechanics support any
+count.</p>
+
+<p class="scratch"><b>Back-reference.</b> <mark class="redundant" title="EB §6.">Every housed entity holds a reference to the container
+that houses it. The membership primitives (insert, remove) are the only writers
+of container members, and they maintain this reference on every write.</mark> <mark class="conflict" title="EB §6: a slot holds no coordinate; position follows from the slot's index in its side's board container.">A unit's
+board position is read as: my container's owner's coordinate.</mark></p>
+
+<p class="scratch"><b>One housing.</b> <mark class="redundant" title="EB §6.">At any moment an entity is a member of exactly one
+container, or of none</mark> — a newly minted entity, or the Game, held by the world
+as a plain member (§1). <mark class="redundant" title="EB §6.">A move is one procedure performing
+remove-from-housing then insert-at-destination.</mark></p>
+
+<p class="scratch"><b>Move stamping.</b> The container-move procedure stamps the origin housing
+and the destination housing  as
+<code>NameEventData</code> (§8) — roles <code>origin</code> and
+<code>destination</code>, each bearing the housing container's name on
+the event it produces.
+Conditions about a move's origin read this component; the moved entity's current
+housing is a separate world read.</p>
+
+<p class="scratch"><b>The <code>fielded</code> event.</b> As T2 records it: at this scope no arrival event
+exists.</p>
+
+<p class="scratch"><b>Mover mutator addressing.</b> A destination is owner entity plus container
+name, and <mark class="redundant" title="EB §6: an entity holds its containers in one map, name → Container.">the name resolves through the owner's container map — one generic
+lookup.<span class="iter">v5</span></mark> A move op elects the destination entity as its target; the mutator
+introduces the cargo into the MoveRequest. <mark class="conflict" title="EB §12: Move is an appointed effect; EB §9: the ActivationTrigger is the one commandable-effect mechanism.">The play's PlacementMutator and the
+Move ability's MoveUnitMutator each introduce the holder as cargo — the same
+operation, each its own stake; both fix <code>slotted_unit</code>.<span class="iter">v2</span></mark>
+Where the entity being moved is the target, the
+request is routed to its specific-purpose procedure — DrawProcedure,
+BuryProcedure (Mutation §7).</p>
+
+<p class="quiet scratch">Implementation: back-references follow the established
+weak-reference discipline; <mark class="redundant" title="EB §4.">world copies remap both ends of every housing
+relation.</mark></p>
+
+<h2><span class="secno">§3</span> The board and geometry</h2>
+
+<p class="scratch"><mark class="redundant" title="EB §12.">Each side owns a container named <code>board</code> housing its half's
+slots.</mark></p>
+
+<h3 class="scratch">BoardManager</h3>
+<p class="scratch"><mark class="conflict" title="EB §6, §11: no BoardManager; slots are baked as the side's board contents and found by index.">One instance, embedded in the world.</mark>  Duties:</p>
+<ul class="scratch">
+  <li><mark class="conflict" title="EB §11: the bake builds the slots as board contents; EB §6: a slot holds no coordinate."><b>Birth:</b> at world construction, mint both halves' slots, stamp their
+      coordinates, house them through the membership primitives, and file each
+      in the index — one act.</mark></li>
+  <li><mark class="conflict" title="EB §6: a slot is reached by its index in its side's board container."><b>Fetch:</b> address → slot. A direct map built once at birth over
+      immutable facts; one lookup. Also: "slots at these addresses" for a list.</mark></li>
+</ul>
+
+<h3>The geometry class</h3>
+<p class="scratch"><mark class="conflict" title="EB §6: BoardGeometry maps a slot's container index to grid position; a slot holds no coordinate."><code>BoardGeometry</code> — a class of pure static functions — stateless; coordinates
+and the halves' facing relation in, coordinates out.<span class="iter">v1</span></mark> <mark class="redundant" title="EB §6: BoardGeometry maps index to grid position for every spatial computation and the screen layout alike.">All mirroring arithmetic between the two halves lives in this class
+alone.<span class="iter">v5</span></mark> Members:</p>
+<ul class="scratch">
+  <li><mark class="conflict" title="EB §6: a slot holds no coordinate; BoardGeometry maps index to grid position."><b>Symmetric distance</b> — two coordinates in.<span class="iter">v3</span></mark></li>
+  <li><b>Attack-preference comparator</b> — the attack targeting ordering, with
+      the facing relation as an input. Acceptance standard: it reproduces the
+      current orderings.</li>
+  <li><b>AOE shapes</b> — cone, row, column, radius, square.</li>
+</ul>
+
+<ul>
+  <li><ins><code>BoardGeometry</code> is the board's spatial model. It answers every question of where a slot stands and how slots stand relative to each other.</ins></li>
+  <li><ins>Its input is a slot's index in its side's <code>board</code> container. A slot holds no position of its own (Entity Types and Behaviors §6).</ins></li>
+  <li><ins>BoardGeometry lays the contents of a board in a grid, in wrapping forward order: each index takes the next cell of a row, and a full row continues on the next row.</ins></li>
+  <li><ins>The two halves face each other. All mirroring arithmetic between the halves lives in BoardGeometry alone.</ins></li>
+  <li><ins>Every spatial computation reads positions through BoardGeometry: the resolver decisions that rank by space, the area shapes, and the screen layout.</ins></li>
+  <li><ins>BoardGeometry is a class of pure static functions. It holds no state.</ins></li>
+  <li><ins>Its members:</ins>
+    <ul>
+      <li><ins><b>Symmetric distance</b> — two slots in.</ins></li>
+      <li><ins><b>Attack-preference comparator</b> — the attack targeting ordering, with the facing relation as an input. Acceptance standard: it reproduces the current orderings.</ins></li>
+      <li><ins><b>AOE shapes</b> — cone, row, column, radius, square.</ins></li>
+    </ul></li>
+</ul>
+
+<h3 class="scratch"><mark class="conflict" title="EB §8: composition is a card's component mix; the term is taken.">Composition in a resolver</mark></h3>
+<p class="scratch"><mark class="redundant" title="EB §9 targeting: conditions narrow, a decision picks.">Conditions narrow by entity facts; the decision ranks by a named geometry
+function (nearest by the distance, attack by the preference comparator).</mark>
+<mark class="conflict" title="EB §6: BoardGeometry maps container index to grid position; no manager, no address fetch.">Geometry yields addresses; the manager's fetch yields slots; occupancy is read
+through each slot's container.</mark></p>
+
+<h3 class="scratch">Allegiance and standing</h3>
+<p class="scratch"><mark class="redundant" title="EB §6: the owner is stamped at construction, never rewritten.">A unit's allegiance is a birth fact.</mark> <mark class="redundant" title="EB §6: ownership is identity, not position.">The half it stands on is read through
+its slot's housing — the side owning the <code>board</code> container. The two
+reads may differ; each answers truthfully.<span class="iter">v1</span></mark></p>
+
+<h2><span class="secno">§4</span> The target resolver</h2>
+
+<p><mark class="redundant" title="EB §9 targeting.">The resolver elects the recipients of an effect's payload.</mark>
+<span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "The target resolver elects the recipients."</span>
+<mark class="redundant" title="EB §9 conditions: subject, occasion, holder.">Its
+inputs are the plate — occasion and holder (§9), world reached through the
+holder — plus each candidate as the typed subject.</mark>
+<span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, conditions: a condition is evaluated with its subject, the occasion, and the holder. "Plate" is Mutation §5's name for the occasion and the holder.</span></p>
+
+<p><mark class="redundant" title="EB §9 targeting."><b>Structure:</b> conditions, then decision. Conditions narrow the world to
+eligible candidates; the decision picks among them. A decision may consult the
+player (for example, hand-pick); the roster of decision kinds is the Kind
+Rosters document's.</mark>
+<span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: conditions narrow every entity in the world to the eligible, a decision picks among them; the picker asks the player; the decisions are Kind Rosters §2.</span></p>
+
+<p><b>Two phases:</b></p>
+<ul>
+  <li><mark class="redundant" title="EB §9 targeting."><b>Resolve</b> — side-effect-free. Conditions applied, the field narrowed
+      as far as determinism reaches, nothing committed. Any reader may run it at
+      any moment: the interactive-idle target poll, the preview world, the
+      greyout.</mark>
+      <span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "Resolve is side-effect-free and runs at any moment for any reader; it narrows as far as determinism reaches." The three named readers — target poll, preview world, greyout — stand only here.</span></li>
+  <li><mark class="redundant" title="EB §9 targeting."><b>Engage</b> — committing. Unknowns settle once, in the live flow: rolls
+      draw from the world's seeded rng; the picker picks.</mark>
+      <span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "Engage commits, in the live flow: rolls draw from the world's seeded rng, the picker asks the player."</span>
+      Engagement is issued
+      uniformly for every resolver; a resolver with nothing unknown answers from
+      its resolution. <mark class="redundant" title="EB §9 targeting: engagement delivers the payload.">Engaging triggers payload delivery.</mark>
+      <span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "engagement delivers the payload."</span></li>
+</ul>
+
+<p><mark class="redundant" title="EB §9 targeting."><b>The empty election.</b> An empty election ends the delivery.</mark>
+<span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "An empty election ends the delivery."</span></p>
+
+<p><b>Declined engagement.</b> <mark class="redundant" title="EB §9 targeting.">A declined pick yields an empty election.</mark>
+<span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "A declined pick is an empty election."</span>
+For an activated ask this
+ends the ask whole.</p>
+
+<p><b>No resolver authored.</b> <mark class="redundant" title="EB §9 targeting: the AutoResolver.">An effect authored without a targeting block falls back to the
+generic AutoResolver: it resolves as the target carried in context, falling
+back to the Game where none is found. The default is fixed at construction.</mark>
+<span class="review-note redundant"><span class="label">Redundant</span>Entity Types and Behaviors §9, the targeting: "Without authored targeting, the AutoResolver, fixed at construction: the recipient is the occasion's target, or the Game where the occasion carries none."</span></p>
+
+<p><b>Targets on events.</b> <mark class="conflict" title="EB §9 AutoResolver: the recipient is the occasion's target, or the Game where the occasion carries none.">An event carries its target in the core (§8): the Game
+until a resolver elects one.<span class="iter">v1</span></mark>
+<span class="review-note"><span class="label">Conflict</span>Entity Types and Behaviors §9, the AutoResolver. This statement: every event carries a target, the Game by default. The Entity document: an occasion may carry no target, and the Game is the AutoResolver's recipient when it carries none.</span>
+The target propagates into the branching events
+the cascade produces, and forwards into requests, which carry it until they
+appoint a new target. A derivation such as "adjacent to the occasion's
+target" is a
+resolver condition reading it and narrowing by geometry.</p>
+
+<p><b>The unique mutator.</b> <mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient.">A mutator kind may declare the <b>unique</b>
+quality.<span class="iter">v2</span></mark>
+<span class="review-note"><span class="label">Conflict</span>Entity Types and Behaviors §9, the payload: "delivered whole to each recipient". A unique mutator is exempt from per-recipient delivery. That clause is scratched in the Entity document's working copy; Mutation §4 states this same declaration.</span>
+<mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient.">The conductor runs a unique mutator once per delivery, before the
+per-recipient walk, with a null recipient on the plate; the mutator appoints its
+own target from the plate.<span class="iter">v1</span></mark>
+<span class="review-note"><span class="label">Conflict</span>Entity Types and Behaviors §9, the payload: "delivered whole to each recipient". This statement delivers the mutator once, to no recipient. That clause is scratched in the Entity document's working copy.</span>
+<span class="review-note"><span class="label">Conflict</span>Mutation §4: the effect's act runs the unique mutator. This statement names the conductor as the runner.</span>
+<mark class="conflict" title="EB §9 payload: delivered whole to each recipient; no unique declaration exists to read.">The conductor reads only the declaration.<span class="iter">v3</span></mark>
+<span class="review-note"><span class="label">Conflict</span>Entity Types and Behaviors §9, the payload: "delivered whole to each recipient" leaves no unique declaration to read. That clause is scratched in the Entity document's working copy.</span>
+<span class="review-note"><span class="label">Conflict</span>Mutation §4: "The act reads only the declaration." This statement names the conductor as the reader.</span></p>
+
+<h2><span class="secno">§5</span> The play road</h2>
+
+<p><mark class="conflict" title="EB §12: each card kind authors its own play, an appointed behavior.">Every card bears the play effect — Card machinery.</mark> Its parts:</p>
+<ul>
+  <li>
+      <mark class="conflict" title="EB §9: an ActivationTrigger carries exactly its authored conditions, names its own ask event, and holds by reference identity."><b>Trigger:</b> event = <code>play</code>, source = the
+      played card (§8); conditions = affordability (the cost stat within open
+      mana) and holder-in-hand — both baked, authored conditions joining
+      them.</mark></li>
+  <li><mark class="redundant" title="EB §9 authored form; EB §10: the play behavior takes targeting as an input."><b>Targeting:</b> authored (resolver and conditions).<span class="iter">v4</span></mark> <mark class="conflict" title="EB §10: a default is the behavior's input default; no type facts.">Defaults are type
+      facts: Card defaults to automatic targeting of the Game; Unit overrides
+      to a manual pick of a Slot.</mark> <mark class="redundant" title="EB §9 targeting: a declined pick is an empty election.">A declined pick ends the play unpaid
+      (§4).</mark></li>
+  <li><mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient."><b>Payload:</b> the pay mutator — unique (§4): runs once, before the
+      walk; recipient the holder's side, whose mana pays — then the card's
+      substantive mutators, routed through the effect's target
+      resolver.<span class="iter">v2</span></mark></li>
+</ul>
+
+<p><mark class="redundant" title="EB §5, §12.">Cost is a card stat: seeded from the authored form at construction, mutable
+through the write road like any stat.</mark> <mark class="redundant" title="EB §5: a stat changes through the write road.">Discounts and surcharges are ordinary
+stat mutations.<span class="iter">v3</span></mark></p>
+
+<p>The payment produces <code>play_engaged</code>. <mark class="redundant" title="EB §9 payload; EB §10: the play behavior takes payload as an input.">The substantive mutators of the play ride the play effect
+itself, alongside the payment.<span class="iter">v5</span></mark></p>
+
+<h2><span class="secno">§6</span> The built-in effects of the types</h2>
+
+<p><mark class="conflict" title="EB §12: the burial is an appointed behavior, authored data.">The burials are ordinary effects with the standard structure,
+fixed in the type's machinery.</mark> Unit burial's trigger carries an entity entry
+with route <code>target</code> and condition <code>is_holder</code>;
+the spell burial's carries route <code>source</code> and
+condition <code>is_holder</code>.</p>
+
+<ul>
+  <li><b>Unit placement.</b> <mark class="conflict" title="EB §10, §12: the play is an appointed behavior, authored data; nothing in it is baked-in machinery.">The <b>PlacementMutator</b> is a baked-in
+      substantive mutator of the unit's play (§5)<span class="iter">v1</span></mark>: the play's resolver elects
+      the slot — target
+      the elected slot; it introduces the holder as cargo into the MoveRequest
+      (§2).</li>
+  <li><b>Unit burial.</b> Trigger <code>died</code>. Resolver: the
+      AutoResolver. Payload: the <b>bury mutator</b> — its BuryRequest
+      targets the recipient; BuryProcedure places the target in its side's
+      <code>graveyard</code> (Mutation §7). <code>died</code> is a fact event authored by the
+      WriteAuthority (Mutation §8): every road to zero health produces it.</li>
+  <li><b>Spell burial.</b> Trigger <code>play_engaged</code> — a spell is spent
+      by its play. <mark class="conflict" title="EB §12: the burial is an appointed behavior; EB §9: targeting is authored or the AutoResolver.">Resolver: elects the holder, fixed in its
+      machinery.<span class="iter">v1</span></mark> Payload: the bury mutator.</li>
+</ul>
+
+<p>A reactor to a burial gates on the move's stamped origin housing (§2).</p>
+
+<h2><span class="secno">§7</span> Abilities</h2>
+
+<p><mark class="conflict" title="EB §9: a commandable effect is an effect whose trigger is an ActivationTrigger; no separate ability mechanism.">An ability is its holder's capability to have an event fired at it at will.
+Any GameEntity can bear one. The machinery provides only that capability plus
+the expansion below; everything downstream of the event is authored content.</mark></p>
+
+<p><b>Event naming.</b> <mark class="conflict" title="EB §9 ActivationTrigger: the ask event is named by the trigger's event member; no shared use_ability / ability_used pair.">Ask events are imperative verbs (<code>play</code>,
+ <code>use_ability</code>);
+happening events are past tense
+(<code>play_engaged</code>, 
+<code>ability_used</code>, <code>died</code>).<span class="iter">v2</span></mark>
+
+<mark class="conflict" title="EB §9: the ask event is named by the trigger's event member and carries the trigger by reference in ActivationEventData.">Every ability shares the one pair: the ask
+<code>use_ability</code> and the engagement <code>ability_used</code>. The asked
+ability's name rides both events as <code>NameEventData</code> with role
+<code>ability</code> (§8).</mark></p>
+
+<p><mark class="conflict" title="EB §10, §11: expansion is the behavior expansion at the bake."><b>Expansion.</b> Appointing an ability on an entity expands at construction
+into:</mark></p>
+<ul>
+  <li><mark class="conflict" title="EB §9: the ActivationTrigger itself mints and fires its ask event on command.">the ask capability —<span class="iter">v4</span></mark> 
+      <mark class="conflict" title="EB §9: the ActivationTrigger itself mints and fires its ask event on command."><code>use_ability</code> may be fired at the
+      holder;</mark></li>
+  <li><mark class="conflict" title="EB §9: the trigger carries exactly its authored conditions; the fourth test is reference identity.">the <b>use effect</b> — same structure as the play effect: trigger
+       — event =
+       <code>use_ability</code>, conditions =
+      the ability-name condition (baked, reads the occasion's
+      <code>ability</code> role) and affordability (baked) plus authored;</mark>
+      <mark class="conflict" title="EB §9 ActivationTrigger: the ask event is named by the trigger's event member and carries the trigger by reference; no shared ability_used carrying a name.">targeting authored; payload the pay mutator, then the substantive
+      mutators, routed through the effect's target resolver. Its payment produces
+
+      <code>ability_used</code> bearing the ability's name.<span class="iter">v1</span></mark></li>
+</ul>
+
+<p><mark class="conflict" title="EB §9: the ActivationTrigger holds only when the occasion carries this trigger, by reference identity."><b>Discrimination.</b>  The ability-name
+condition identifies the ability's kind; the
+<code>is_holder</code>  condition binds each
+instance to its own holder's engagement.
+Two units bearing Heal share the event names and are told apart by  that condition.
+Both bindings are made by the expansion.</mark></p>
+
+<p><mark class="conflict" title="EB §9: the authored form is the effect's five keys, its trigger bearing activated: true."><b>Authoring.</b> Abilities are authored only through the markup form. Its
+fields: name, cost, targeting policy, substantive effect. The expansion is
+performed programmatically at construction.</mark></p>
+
+<p><b>Play vs. use.</b> <mark class="conflict" title="EB §9, §12: the play and every commandable effect are effects with an ActivationTrigger, appointed or authored as behaviors.">The play effect is Card machinery, one per card, asked
+by <code>play</code>. A use effect is minted per appointed ability, asked by
+ <code>use_ability</code> bearing
+its name. Same structure, separate instances.</mark></p>
+
+<h2><span class="secno">§8</span> Events</h2>
+
+<p>An event is a core plus components.</p>
+<ul>
+  <li><b>Core:</b> the <b>source</b> — the entity the happening comes from; any
+      GameEntity may be one — <mark class="conflict" title="EB §9 AutoResolver: the occasion may carry no target.">the <b>target</b> — one GameEntity, carried at
+      all times: the Game until a resolver elects one (§4)<span class="iter">v1</span></mark> — and the
+      event's <b>name</b>.</li>
+  <li><b>Components:</b> <code>Array[EventData]</code>.</li>
+</ul>
+
+<p><b>EventData</b> is a typed class family: one class per shape of fact.
+For example, <code>NameEventData</code> carries a named
+fact: role — what the name means to the happening — and name. The complete
+roster of shapes is the Kind Rosters document's. A fact of an existing
+shape with a different purpose reuses the class — purpose is a name .</p>
+
+<p><b>Accretion.</b> Each layer of the road appends the components it knows: every
+event originated from a mutation request
+path stamps the request at hand as a <code>RequestEventData</code>; a
+procedure the facts of its happening. Appending is open to anything on the
+road.</p>
+
+<p><b>Reading.</b> A reader names a component class and receives all matching
+components, reading their typed members. An event may carry several components
+of one shape; the reader governs its use of them.</p>
+
+<p><mark class="redundant" title="EB §9 conditions."><b>Absence.</b> A condition asking of an absent component evaluates false.</mark>
+</p>
+
+<p> <mark class="redundant" title="EB §9 the trigger."><b>The event condition is the trigger's axial
+condition</b> (§9) — events are the thing listened to; the trigger's further
+conditions read the named occasion's components.</mark></p>
+
+<p><b>Sources.</b> An entity-fired event carries the firing entity as
+source. A mutation's fact events carry the request's source — the holder of
+the effect that minted the request — shared across every event of the one
+context.</p>
+
+<p><b>Activation sources.</b> <mark class="conflict" title="EB §9 ActivationTrigger: the ask event's name is the trigger's event member; no fixed use_ability event.">An ask event's source is the asked entity:
+ <code>use_ability</code>
+fires with the asked unit as source, <code>play</code>
+with the played card.<span class="iter">v1</span></mark> The engaged event's source is the same entity, stamped by
+the procedure from the request.</p>
+
+<h2><span class="secno">§9</span> Conditions</h2>
+
+<p><mark class="redundant" title="EB §9 conditions.">A condition is a predicate: it asks one question of its inputs and answers
+true or false.</mark> It writes nothing and decides nothing beyond its answer.</p>
+
+<h3>Seats</h3>
+<p>Conditions serve in two seats.  <mark class="redundant" title="EB §9 the trigger, the targeting.">In a
+<b>trigger</b>, they decide engagement: the axial event condition names the
+occasion, the further conditions join it, and the effect engages only when all
+hold. In a <b>resolver</b>, they narrow
+the world to eligible candidates before the decision (§4).</mark> </p>
+
+<h3>Inputs</h3>
+<p><mark class="redundant" title="EB §9 conditions: subject, occasion, holder.">Every condition receives the plate — <b>occasion</b> (Event) and <b>holder</b>
+(GameEntity); the world is reached through the holder's world back-reference
+(Mutation §5) — plus a typed <b>subject</b> supplied by the seat: the resolver hands
+each candidate; the  trigger hands
+EventDataConditions the occasion and
+EntityConditions the entities its routes yield.</mark> <mark class="redundant" title="EB §9: every situational fact reaches the effect at evaluation, as the occasion and the holder.">Mutators receive the same plate,
+with the recipient likewise a separate typed input.<span class="iter">v4</span></mark></p>
+
+<h3>Families</h3>
+<p><mark class="redundant" title="EB §9 conditions: the two families.">A condition's base class declares its subject type and thereby its
+signature: <code>EntityCondition</code> tests a GameEntity,
+<code>EventDataCondition</code> tests an Event. Concrete kinds derive within a
+family.</mark>  <mark class="redundant" title="EB §9 conditions: kind, typed members, negate.">One further base above the families carries what all author
+alike: the kind id, the negate member, the declared typed members and their
+parse, and the stateless-immutable lifecycle.</mark> 
+</p>
+
+<h3> Trigger routes</h3>
+<p><mark class="redundant" title="EB §9 the trigger: the entity entry names its route.">An EntityCondition serving  in a
+trigger names where its subjects come from —
+the <b>route</b>, authored on the entry. The route list is closed:</mark></p>
+<ul>
+  <li><mark class="redundant" title="EB §9 the trigger."><code>source</code> — the occasion's source, a set of one;</mark></li>
+  <li><mark class="redundant" title="EB §9 the trigger."><code>holder</code> — the plate's holder, a set of one;</mark></li>
+  <li><mark class="redundant" title="EB §9 the trigger."><code>target</code> — the occasion's target, a GameEntity;</mark></li>
+  <li><mark class="redundant" title="EB §9 the trigger."><code>world</code> — every entity that exists. Any narrower fetch is the
+      world narrowed by conditions.</mark></li>
+</ul>
+<p><mark class="redundant" title="EB §9 the trigger: an entry holds when some entity of the route passes every condition.">The  trigger owns the fetch: its
+ walk reads each entry's route, gathers
+the yield, and hands each entity to the entry's conditions. EventDataConditions
+carry no route  and read components by shape
+themselves (§8).</mark></p>
+
+<h3>The  trigger's structure</h3>
+<p> <mark class="redundant" title="EB §9 the trigger: the three tests, the two lists and their policies.">A trigger holds
+its axial event condition, then its further conditions in two typed
+lists, sorted at parse by
+family: EventDataConditions, and entity entries. The trigger holds when its event condition
+and both lists
+hold; an empty list holds vacuously. Each list carries its own policy,
+<code>all</code> or <code>any</code>, across its members.</mark></p>
+
+<p><mark class="redundant" title="EB §9 the trigger: the entity entry.">An <b>entity entry</b> is a route, a list of conditions, and a
+<b>negate</b>. Its conditions are conjoined per entity, and the entry's fold is
+<b>any</b>: the entry holds when some entity of the route's yield satisfies
+every condition. The entry's negate inverts that folded answer, turning the
+existential claim universal: "all enemies are wounded" is authored "not: any
+(enemy, healthy)".</mark> </p>
+
+<h3>Authored form</h3>
+<pre><mark class="redundant" title="EB §9: the same authored form.">"trigger": {
+  "event": "damaged",
+  "eventdata_conditions":  { "policy": "all", "conditions": [
+    { "kind": "request_kind_is", "name": "poison" }
+  ]},
+  "entity_conditions": { "policy": "all", "entries": [
+    { "route": "target", "conditions": [ { "kind": "is_holder" } ] },
+    { "route": "world", "negate": true, "conditions": [
+      { "kind": "is_enemy" },
+      { "kind": "stat_vs_stat", "left": "health", "op": "lt", "right": "max_health", "negate": true }
+    ]}
+  ]}
+}</mark></pre>
+<p><mark class="redundant" title="EB §9 the trigger: authored form and its absents.">Route tokens: <code>source</code>, <code>holder</code>, <code>world</code>,
+<code>target</code>. Defaults for absent members: policy
+<code>all</code>, negate false, an absent list empty (holds vacuously).</mark> <mark class="redundant" title="EB §9 conditions: the kinds are Kind Rosters §1.">The kinds shown are
+examples; the complete roster is the Kind Rosters document's.<span class="iter">v1</span></mark></p>
+
+<h3>Authoring a kind</h3>
+<p><mark class="redundant" title="EB §9: a condition is an object naming its kind and its members.">Content  selects a kind by id and fills the kind's
+declared typed members</mark> — an example:</p>
+<pre>{ "kind": "stat_compare", "stat": "strength", "op": "gt", "value": 5 }</pre>
+<p><mark class="redundant" title="EB §1: code supplies the condition kinds; EB §9: the two condition families.">A check no kind supports is a new class in the family its subject dictates,
+plus one row in the kind table.<span class="iter">v4</span></mark> <mark class="redundant" title="EB §9 the trigger.">The combination vocabulary is exactly: the two
+list policies, the two negates (base and entry), and the entry's any-fold.</mark> </p>
+
+<h3>Negation</h3>
+<p><mark class="redundant" title="EB §9 conditions: negate; an absent component.">Every condition has <code>negate: bool</code>, a base member, false unless
+authored. The kind computes its question in its natural sense; the machinery
+inverts the answer where the member is set. Over an absent component the
+inverted answer is true.</mark></p>
+
+<h3>The roster</h3>
+<p><mark class="redundant" title="EB §9: the kinds are Kind Rosters §1.">The roster of condition kinds, machinery conditions included, is the
+Kind Rosters document's.</mark></p>
+
+<h3>Stats in conditions</h3>
+<p><mark class="redundant" title="EB §5.">A stat's identity is its id, a <code>StringName</code>.</mark> <mark class="conflict" title="EB §2, §5: the template entry lists the stat ids a kind bears — one list, no read-only.">Every entity type
+declares its stats in two lists: public mutable, and read-only.</mark> Validation runs
+twice: <mark class="conflict" title="EB §3: a stat id the kind's entry does not list is refused; the template entry, not a declaring type.">parse refuses an id not declared by the authored subject type;<span class="iter">v1</span></mark> <mark class="redundant" title="EB §5: the bearer refuses an id it does not bear.">execution
+refuses at the concrete bearer — an unborne id</mark>, <mark class="conflict" title="EB §5: no read-only stat.">or a write to a read-only
+stat</mark>.</p>
+
+<h3>Lifecycle and parse</h3>
+<p><mark class="conflict" title="EB §9: an effect instance is built at the bake, owned by one entity; the expansion fills inputs per invocation.">A condition is constructed at parse, holds only its authored members; one instance is shared across card copies and
+simulated worlds.</mark> <mark class="redundant" title="EB §9: an effect instance is immutable, holding only its authored form; every situational fact reaches it at evaluation.">Anything needing memory is a world fact.<span class="iter">v3</span></mark></p>
+<p><mark class="redundant" title="EB §9 the authored form: parse is the one generic driver.">Parse is one generic driver: the kind id resolves to the class through a
+static table; the driver fills the class's declared members by name from the
+markup, refusing unknown keys and type mismatches loudly; serialization is the
+mirror walk.</mark>  <mark class="redundant" title="EB §9: parse refuses strangers and type mismatches; EB §3: an unlisted stat id is refused.">Every authored member parses into its
+real type — a stat name becomes a stat id or the parse refuses.<span class="iter">v2</span></mark></p>
+
+<div class="signoff">
+  <b>Signature:</b> <s>signed off — Enrra, 2026-08-27.</s>
+  <ins>Pending revision.</ins>
+</div>
+
+</div>

@@ -85,6 +85,16 @@
   table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
   th, td { border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: left; font-size: 0.93rem; }
   th { background: var(--surface); font-weight: 600; }
+  /* alignment review marks — against ENTITY_BEHAVIOR.html */
+  mark.conflict, .conflict { background: #F6B4AE; color: inherit; border-radius: 2px; padding: 0.02em 0.12em; }
+  mark.redundant, .redundant { background: #F9D48F; color: inherit; border-radius: 2px; padding: 0.02em 0.12em; }
+  mark .iter { font-size: 0.68em; vertical-align: super; font-weight: 700; margin-left: 0.15em; font-family: sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) mark.conflict, :root:not([data-theme="light"]) .conflict { background: #7A2E28; }
+    :root:not([data-theme="light"]) mark.redundant, :root:not([data-theme="light"]) .redundant { background: #7A5A1E; }
+  }
+  :root[data-theme="dark"] mark.conflict, :root[data-theme="dark"] .conflict { background: #7A2E28; }
+  :root[data-theme="dark"] mark.redundant, :root[data-theme="dark"] .redundant { background: #7A5A1E; }
 </style>
 
 <div class="page">
@@ -100,23 +110,23 @@
 
 <p>Scope: the frame that drives one fight — the clock, the round and its spans,
 the base rules the clock's events engage, the activation order, the tap fact,
-and the fight's ending. Everything the frame's events reach runs on the card
-system and the write system.</p>
+<s><mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game.">and the fight's ending.<span class="iter">v3</span></mark></s> <s><mark class="conflict" title="EB scope: the entity system; a card is an entity of a kind that lists cost.">Everything the frame's events reach runs on the card
+system and the write system.<span class="iter">v2</span></mark></s></p>
 
 <h2><span class="secno">§1</span> The fight</h2>
 
-<p>A fight is a sequence of rounds. Each side fields a <b>king</b>: a unit
-bearing the king birth fact, authored in the card envelope (A7). A king's death
+<p>A fight is a sequence of rounds. <s><mark class="conflict" title="EB §8, §12: the king of the win condition is the king component of the definition's composition.">Each side fields a <b>king</b>: a unit
+bearing the king birth fact, authored in the card envelope (A7).</mark></s> <s><mark class="redundant" title="EB §12: the fight's ending is a base rule of the Game on died; it holds when either side has no fielded king; the outcome is a read at the ending.">A king's death
 ends the fight: the enemy king's death is victory, the player king's death is
-defeat. When one act kills both kings, the fight is a defeat.</p>
+defeat. When one act kills both kings, the fight is a defeat.</mark></s></p>
 
 <h2><span class="secno">§2</span> The clock</h2>
 
 <p>The clock is machinery embedded in the world, the frame's only moving part.
 It fires the frame's first-mover events (Mutation §2) and advances the round
-through its spans; every change of fact it causes is performed by effects
-reacting through the road. The clock decides two things alone: which event
-fires next, and when the fight has ended (§7).</p>
+through its spans; <s><mark class="redundant" title="EB §1: every change of fact in a fight is an effect acting.">every change of fact it causes is performed by effects
+reacting through the road.<span class="iter">v1</span></mark></s> The clock decides two things alone: which event
+fires next, <s><mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game; its payload writes the ending.">and when the fight has ended (§7)</mark></s>.</p>
 
 <h2><span class="secno">§3</span> The round</h2>
 
@@ -135,8 +145,8 @@ fight's ending interrupts the round wherever it lands (§7).</p>
 <h2><span class="secno">§4</span> The opening and the base rules</h2>
 
 <p><code>round_started</code> is a fact event, source the Game, fired by the
-clock at each round's open. The Game's base rules trigger on it and run in
-their declared order:</p>
+clock at each round's open. <mark class="conflict" title="EB §11: the shuffle and the opening hand are base rules of the Game, triggered by the first event; the list has no seat for them.">The Game's base rules trigger on it and run in
+their declared order:<span class="iter">v2</span></mark></p>
 <ol>
   <li><b>The round count rule</b> — raises the Game's <code>round</code> stat
       by one.</li>
@@ -150,29 +160,29 @@ their declared order:</p>
   <li><b>The shield recovery rule</b> — raises every fielded unit's
       <code>shield</code> to its authored value.</li>
 </ol>
-<p>Each rule is an ordinary effect: trigger on <code>round_started</code>,
-resolver electing its recipients, payload of roster mutators. The numbers are
-Game stats, seeded from data and mutable through the road (Mutation §2):</p>
+<p><s><mark class="redundant" title="EB §9: the effect's three parts; EB §12: the base rules' bodies are authored forms.">Each rule is an ordinary effect: trigger on <code>round_started</code>,
+resolver electing its recipients, payload of roster mutators.<span class="iter">v1</span></mark></s> <s><mark class="redundant" title="EB §12: the game entry's stats; EB §5.">The numbers are
+Game stats, seeded from data and mutable through the road (Mutation §2):</mark></s></p>
 <table>
   <tr><th>Stat</th><th>Seed</th><th>Consumed by</th></tr>
-  <tr><td>starting mana capacity</td><td>1</td><td>genesis (§8)</td></tr>
+  <tr><td><s><mark class="conflict" title="EB §11: the starting mana is a stat value of the side definition; no genesis.">starting mana capacity</mark></s></td><td><s><mark class="conflict" title="EB §11: the starting mana is a stat value of the side definition; no genesis.">1</mark></s></td><td><s><mark class="conflict" title="EB §11: the starting mana is a stat value of the side definition; no genesis.">genesis (§8)</mark></s></td></tr>
   <tr><td>mana ramp per round</td><td>1</td><td>the ramp rule</td></tr>
   <tr><td>turn draw</td><td>1</td><td>the draw rule</td></tr>
-  <tr><td>opening hand size</td><td>3</td><td>genesis (§8)</td></tr>
+  <tr><td><s><mark class="conflict" title="EB §11: the opening hand is a base rule of the Game, triggered by the first event; no genesis.">opening hand size</mark></s></td><td><s><mark class="conflict" title="EB §11: the opening hand is a base rule of the Game, triggered by the first event; no genesis.">3</mark></s></td><td><s><mark class="conflict" title="EB §11: the opening hand is a base rule of the Game, triggered by the first event; no genesis.">genesis (§8)</mark></s></td></tr>
 </table>
 
 <h2><span class="secno">§5</span> The command spans</h2>
 
-<p>The enemy commands first, then the player. Within its span, a
+<p>The enemy commands first, then the player. Within its span, <s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names and fires its own ask event; no shared use_ability.">a
 commander fires the ask events the card system defines — <code>play</code>,
-<code>use_ability</code>, Move's ask among the latter — at will, each ask
+<code>use_ability</code>, Move's ask among the latter — at will</mark></s>, each ask
 resolving in full before the next.</p>
 <ul>
-  <li><b>The player's span</b> is served by the interaction layer: the existing
-      hand, board, and moving UI fire the asks; the span ends when the player
+  <li><b>The player's span</b> is served by the interaction layer: <s><mark class="conflict" title="EB §9 ActivationTrigger: the trigger itself mints and fires the ask event; the commander asks activatable-now, then fires.">the existing
+      hand, board, and moving UI fire the asks<span class="iter">v1</span></mark></s>; the span ends when the player
       ends the turn.</li>
-  <li><b>The enemy's span</b> is served by the enemy commander — the encounter
-      engine behind the same ask vocabulary; the span ends when the commander
+  <li><b>The enemy's span</b> is served by the enemy commander — <s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names its own ask event.">the encounter
+      engine behind the same ask vocabulary<span class="iter">v2</span></mark></s>; the span ends when the commander
       yields.</li>
 </ul>
 <p>A unit fielded during a command span acts in that same round's combat
@@ -192,32 +202,32 @@ display walk.</p>
 <h3>The moment</h3>
 <p>The clock walks the order and fires the ask event <code>act</code> at each
 unit still fielded at its moment; a unit no longer fielded is passed over. The
-ask is fired at every fielded unit, tapped or not — bystanders and the unit's
+ask is fired at every fielded unit, tapped or not — <s><mark class="redundant" title="EB §9: every fired event is offered to every effect in the world.">bystanders and the unit's
 statuses react to the moment through their own triggers, in gather order
-(Mutation §12).</p>
+(Mutation §12)<span class="iter">v1</span></mark></s>.</p>
 
 <h3>The main action</h3>
-<p>The main action is fixed Unit machinery (Core §1) with the standard effect
-structure:</p>
+<p><s><mark class="conflict" title="EB §12: the main action is an appointed behavior of the unit kind, authored data.">The main action is fixed Unit machinery (Core §1) with the standard effect
+structure:</mark></s></p>
 <ul>
   <li><b>Trigger:</b> event <code>act</code>; the route-<code>source</code> +
-      <code>is_holder</code> entry; the baked condition that the holder is
-      untapped.</li>
-  <li><b>Targeting:</b> the attack resolver — conditions narrowing to enemy
+      <code>is_holder</code> entry; <s><mark class="conflict" title="EB §9: an effect carries exactly its authored conditions.">the baked condition that the holder is
+      untapped.</mark></s> <ins>the condition that the holder is untapped.</ins></li>
+  <li><mark class="conflict" title="EB §9 targeting: one target resolver, authored as decision plus conditions; the decisions are Kind Rosters §2."><b>Targeting:</b> the attack resolver — conditions narrowing to enemy
       units, the decision ranking by BoardGeometry's attack-preference
-      comparator (Core §3), electing one.</li>
-  <li><b>Payload:</b> the <b>tap mutator</b> — machinery only, unique (Core
-      §4): recipient null, it appoints its holder and concludes in a
-      StatMutationRequest setting <code>tapped</code> — then the strike
+      comparator <s>(Core §3)</s> <ins>(Core Residue, The board's spatial model)</ins>, electing one.<span class="iter">v2</span></mark></li>
+  <li><b>Payload:</b> the <b>tap mutator</b> — <mark class="conflict" title="EB §10, §12: the main action's body is authored; its mutators are authorable kinds."><s>machinery only,</s> unique</mark> (Core
+      §4): <mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient; the targeting elects the recipient.">recipient null, it appoints its holder and concludes in a
+      StatMutationRequest setting <code>tapped</code><span class="iter">v1</span></mark> — then the strike
       mutator.</li>
 </ul>
 <p>Acting is free: the ask carries no pay mutator and no engaged pair — the
-strike procedure's events are the happening record. The <b>target poll</b> is
+strike procedure's events are the happening record. <s><mark class="redundant" title="EB §9 targeting: resolve is side-effect-free and runs at any moment for any reader.">The <b>target poll</b> is
 this resolver's resolve phase, run at interactive idle for the previews
-(Core §4).</p>
+(Core §4).<span class="iter">v1</span></mark></s></p>
 
 <h3>The tap fact</h3>
-<p><code>tapped</code> is a public mutable unit stat: zero is untapped, above
+<p><code>tapped</code> is a <s><mark class="conflict" title="EB §2, §5: the template entry lists a kind's stat ids in one list; no mutability classes.">public mutable</mark></s> <s><mark class="redundant" title="EB §12: tapped is among the unit kind's stats.">unit stat<span class="iter">v3</span></mark></s>: zero is untapped, above
 zero is tapped; its arithmetic floors at zero (Mutation §8). It is spent by
 the main action's tap mutator and by tap-priced ability costs
 (PayCostProcedure, Mutation §7), and cleared by the untap rule at the round's
@@ -225,20 +235,20 @@ opening (§4).</p>
 
 <h2><span class="secno">§7</span> The fight's ending</h2>
 
-<p>The clock ends the fight when a king's <code>died</code> event has fired
+<p><s><mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game, trigger died, holding when either side has no fielded king; its payload writes the ending.">The clock ends the fight when a king's <code>died</code> event has fired
 and the delivery it belongs to has unfolded whole — the holster drained, every
-reaction resolved (Mutation §9). The ended fight fires no further first-mover
-events; the frame reports victory or defeat (§1) to the run layer through the
-existing combat-end seam.</p>
+reaction resolved (Mutation §9).</mark></s> <ins>The fight ends by the Game's ending rule (Entity Types and Behaviors §12).</ins> The ended fight fires no further first-mover
+events; <mark class="conflict" title="EB §12: the outcome is a read at the ending: the player has a fielded king, victory; otherwise defeat.">the frame reports victory or defeat (§1) to the run layer through the
+existing combat-end seam.<span class="iter">v3</span></mark></p>
 
 <h2><span class="secno">§8</span> Genesis</h2>
 
-<p>Setup constructs the fight whole (Mutation §13): both sides' decks shuffled
+<p><s><mark class="conflict" title="EB §11: the fight starts as one invocation of the game definition handed to the bake; the shuffle and the opening hand are base rules triggered by the first event; starting mana is a side definition value; the encounter's captain and roster are the side's contents.">Setup constructs the fight whole (Mutation §13): both sides' decks shuffled
 by the world's seeded rng, each opening hand of the seeded size built directly
 into its <code>hand</code> container, each side's <code>mana_capacity</code>
 and <code>mana</code> seeded to the starting capacity, kings and any authored
-starting units housed on their slots. The first
-<code>round_started</code> is the first event ever fired.</p>
+starting units housed on their slots.</mark></s> <s><mark class="redundant" title="EB §11: that one bake builds every starting entity; then the first event fires.">The first
+<code>round_started</code> is the first event ever fired.<span class="iter">v1</span></mark></s></p>
 
 <h2><span class="secno">§9</span> The frame's events</h2>
 
@@ -260,12 +270,15 @@ content cares.</p>
       at the parity pass.</li>
   <li>Round limits and timers.</li>
   <li>Extra or repeated spans within a round.</li>
-  <li>Mid-combat-span arrivals — spawn is out of frame whole
-      (Mutation §14).</li>
+  <li><s><mark class="conflict" title="EB §11: a write-system procedure resolving mid-play existence bakes and hands the entity to the mint primitive; EB §8: transformation replaces a unit in its housing.">Mid-combat-span arrivals — spawn is out of frame whole
+      (Mutation §14).<span class="iter">v1</span></mark></s></li>
+  <li><ins>The fact the ending rule writes, and the clock's read of it — they enter with the rule's authoring (Entity Types and Behaviors §12).</ins></li>
+  <li><ins>The shuffle rule and the opening hand rule (Entity Types and Behaviors §11) — their place in the declared order, their once-only gate, and the shuffle's mutator enter with their authoring.</ins></li>
 </ul>
 
 <div class="signoff">
-  <b>Signature:</b> signed off — Enrra, 2026-08-27.
+  <b>Signature:</b> <s>signed off — Enrra, 2026-08-27.</s>
+  <ins>Pending revision.</ins>
 </div>
 
 </div>

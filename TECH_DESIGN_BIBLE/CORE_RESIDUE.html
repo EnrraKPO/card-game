@@ -1,0 +1,154 @@
+<meta charset="utf-8">
+<title>Core Residue</title>
+<style>
+  :root {
+    --ground: #FAF9F6; --surface: #F1EFEA; --ink: #1F2125; --ink-soft: #56534D;
+    --line: #DAD6CE; --accent: #3D5A73; --warn: #B3392B; --code-bg: #ECEAE4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #17181B; --surface: #1F2125; --ink: #E8E6E1; --ink-soft: #A9A59D;
+      --line: #35383E; --accent: #8FA3B5; --warn: #E06A55; --code-bg: #24262B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #17181B; --surface: #1F2125; --ink: #E8E6E1; --ink-soft: #A9A59D;
+    --line: #35383E; --accent: #8FA3B5; --warn: #E06A55; --code-bg: #24262B;
+  }
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: "Segoe UI", -apple-system, system-ui, sans-serif;
+    font-size: 1.0rem; line-height: 1.65; margin: 0;
+  }
+  .page { max-width: 46rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  h1, h2 { font-family: Cambria, Georgia, "Times New Roman", serif; text-wrap: balance; line-height: 1.2; }
+  h1 { font-size: 2.3rem; margin: 0.4rem 0 0.6rem; }
+  h2 { font-size: 1.5rem; margin: 3rem 0 0.3rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  p { margin: 0.7rem 0; }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+  .ribbon {
+    display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-items: baseline;
+    border-block: 1px solid var(--line); padding: 0.6rem 0; margin: 1.4rem 0 2rem;
+    font-size: 0.84rem; color: var(--ink-soft);
+  }
+  .ribbon b { color: var(--ink); font-weight: 600; }
+  .status-chip {
+    background: var(--warn); color: var(--ground); border-radius: 2px;
+    padding: 0.1rem 0.55rem; font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .origin { color: var(--ink-soft); font-size: 0.86rem; margin: 0 0 0.8rem; }
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 0.88em; background: var(--code-bg); border-radius: 3px; padding: 0.08em 0.35em;
+  }
+  pre {
+    overflow-x: auto; background: var(--code-bg); border-radius: 3px;
+    padding: 0.6rem 0.8rem; margin: 0.8rem 0;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 0.82rem; line-height: 1.5;
+  }
+  .signoff { border: 2px solid var(--line); border-radius: 4px; padding: 0.9rem 1.1rem; margin-top: 3rem; background: var(--surface); }
+  ul { padding-left: 1.2rem; }
+  li { margin: 0.4rem 0; }
+</style>
+
+<div class="page">
+
+<span class="eyebrow">Development instructions · carried from the Core System Design</span>
+<h1>Core Residue</h1>
+<div class="ribbon">
+  <span class="status-chip">Pending signature</span>
+  <span>Authored: <b>2026-11-29</b></span>
+  <span>Source: <b>docs/archive/CORE_SYSTEM_DESIGN.html (deprecated)</b></span>
+</div>
+
+<p>The statements of the deprecated Core System Design that the alignment review marks
+neither conflicting nor redundant, grouped by subject. Each group names the
+Core section it comes from.</p>
+
+<h2>Events</h2>
+<p class="origin">From Core §8.</p>
+<ul>
+  <li>An event is a core plus components.</li>
+  <li>The core holds the source and the event's name.</li>
+  <li>The source is the entity the happening comes from. Any <code>GameEntity</code> may be one.</li>
+  <li>The components are an <code>Array[EventData]</code>.</li>
+  <li><code>EventData</code> is a typed class family: one class per shape of fact.</li>
+  <li><code>NameEventData</code> carries a named fact: the role — what the name means to the happening — and the name.</li>
+  <li>The complete roster of shapes is the Kind Rosters document's.</li>
+  <li>A fact of an existing shape with a different purpose reuses the class. Purpose is a name.</li>
+  <li>Accretion: each layer of the road appends the components it knows.</li>
+  <li>Every event originated from a mutation request path stamps the request at hand as a <code>RequestEventData</code>.</li>
+  <li>A procedure appends the facts of its happening.</li>
+  <li>Appending is open to anything on the road.</li>
+  <li>Reading: a reader names a component class and receives all matching components, reading their typed members.</li>
+  <li>An event may carry several components of one shape. The reader governs its use of them.</li>
+  <li>An entity-fired event carries the firing entity as source.</li>
+  <li>A mutation's fact events carry the request's source: the holder of the effect that minted the request.</li>
+  <li>The request's source is shared across every event of the one context.</li>
+  <li>An engaged event's source is the entity its ask event bore as source, stamped by the procedure from the request.</li>
+</ul>
+
+<h2>The board's spatial model</h2>
+<p class="origin">From Core §3.</p>
+<ul>
+  <li><code>BoardGeometry</code> is the board's spatial model. It answers every question of where a slot stands and how slots stand relative to each other.</li>
+  <li>Its input is a slot's index in its side's <code>board</code> container. A slot holds no position of its own (Entity Types and Behaviors §6).</li>
+  <li>BoardGeometry lays the contents of a board in a grid, in wrapping forward order: each index takes the next cell of a row, and a full row continues on the next row.</li>
+  <li>The two halves face each other. All mirroring arithmetic between the halves lives in BoardGeometry alone.</li>
+  <li>Every spatial computation reads positions through BoardGeometry: the resolver decisions that rank by space, the area shapes, and the screen layout.</li>
+  <li>BoardGeometry is a class of pure static functions. It holds no state.</li>
+  <li>Its members:
+    <ul>
+      <li><b>Symmetric distance</b> — two slots in.</li>
+      <li><b>Attack-preference comparator</b> — the attack targeting ordering, with the facing relation as an input. Acceptance standard: it reproduces the current orderings.</li>
+      <li><b>AOE shapes</b> — cone, row, column, radius, square.</li>
+    </ul></li>
+</ul>
+
+<h2>The target resolver</h2>
+<p class="origin">From Core §4.</p>
+<ul>
+  <li>Engagement is issued uniformly for every resolver. A resolver with nothing unknown answers from its resolution.</li>
+  <li>A declined pick on an activated ask ends the ask whole.</li>
+  <li>The readers of resolve are the interactive-idle target poll, the preview world, and the greyout.</li>
+  <li>An event's target propagates into the branching events the cascade produces.</li>
+  <li>An event's target forwards into requests, which carry it until they appoint a new target.</li>
+  <li>A derivation such as "adjacent to the occasion's target" is a resolver condition reading the target and narrowing by geometry.</li>
+</ul>
+
+<h2>The play</h2>
+<p class="origin">From Core §5.</p>
+<ul>
+  <li>The payment of a play produces <code>play_engaged</code>.</li>
+</ul>
+
+<h2>Placement and burial</h2>
+<p class="origin">From Core §6.</p>
+<ul>
+  <li>Unit placement: the play's resolver elects the slot. The placement targets the elected slot and introduces the holder as cargo into the MoveRequest.</li>
+  <li>Unit burial's trigger is <code>died</code>, with an entity entry of route <code>target</code> and condition <code>is_holder</code>.</li>
+  <li>Unit burial's resolver is the AutoResolver.</li>
+  <li>Unit burial's payload is the bury mutator. Its BuryRequest targets the recipient; BuryProcedure places the target in its side's <code>graveyard</code> (Mutation §7).</li>
+  <li><code>died</code> is a fact event authored by the WriteAuthority (Mutation §8): every road to zero health produces it.</li>
+  <li>Spell burial's trigger is <code>play_engaged</code>, with an entity entry of route <code>source</code> and condition <code>is_holder</code>. A spell is spent by its play.</li>
+  <li>Spell burial's payload is the bury mutator.</li>
+  <li>A reactor to a burial gates on the move's stamped origin housing.</li>
+</ul>
+
+<h2>Conditions</h2>
+<p class="origin">From Core §9.</p>
+<ul>
+  <li>A condition writes nothing and decides nothing beyond its answer.</li>
+  <li>Conditions serve in two seats: the trigger and the resolver.</li>
+  <li>A stat id in a condition is validated twice: at parse and at execution.</li>
+  <li>An authored condition, as an example:
+    <pre>{ "kind": "stat_compare", "stat": "strength", "op": "gt", "value": 5 }</pre></li>
+</ul>
+
+<div class="signoff">
+  <b>Signature:</b> pending.
+</div>
+
+</div>

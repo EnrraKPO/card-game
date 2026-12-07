@@ -75,6 +75,18 @@
   th, td { border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: left; font-size: 0.93rem; vertical-align: top; }
   th { background: var(--surface); font-weight: 600; }
   .quiet { color: var(--ink-soft); font-size: 0.9rem; }
+    ins { text-decoration: none; background: var(--accent); color: var(--ground); border-radius: 3px; padding: 0.05em 0.3em; font-weight: 600; }
+s, .scratch { text-decoration: line-through; text-decoration-color: var(--warn); background: var(--warn-soft); color: var(--warn); border-radius: 3px; padding: 0.05em 0.3em; }
+  /* alignment review marks — against ENTITY_BEHAVIOR.html */
+  mark.conflict, .conflict { background: #F6B4AE; color: inherit; border-radius: 2px; padding: 0.02em 0.12em; }
+  mark.redundant, .redundant { background: #F9D48F; color: inherit; border-radius: 2px; padding: 0.02em 0.12em; }
+  mark .iter { font-size: 0.68em; vertical-align: super; font-weight: 700; margin-left: 0.15em; font-family: sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) mark.conflict, :root:not([data-theme="light"]) .conflict { background: #7A2E28; }
+    :root:not([data-theme="light"]) mark.redundant, :root:not([data-theme="light"]) .redundant { background: #7A5A1E; }
+  }
+  :root[data-theme="dark"] mark.conflict, :root[data-theme="dark"] .conflict { background: #7A2E28; }
+  :root[data-theme="dark"] mark.redundant, :root[data-theme="dark"] .redundant { background: #7A5A1E; }
 </style>
 
 <div class="page">
@@ -84,15 +96,15 @@
 <div class="ribbon">
   <span class="status-chip">Living registry</span>
   <span>Opened: <b>2026-08-23</b> (Enrra's order)</span>
-  <span>Authority for demands: <b>the bible + AMENDMENTS.html</b></span>
+  <span><s><mark class="conflict" title="EB scope, §2: entity behavior and the template change only with the entity document, by revision.">Authority for demands: <b>the bible + AMENDMENTS.html</b><span class="iter">v2</span></mark></s> <ins>Authority for demands: <b>the bible</b></ins></span>
 </div>
 
 <p>The registry of approved content. Content authoring is mostly free; this
-dictionary is the handle on it, because content drives engineering — a card
+dictionary is the handle on it, because content drives engineering — <mark class="conflict" title="EB §2, §12: containers live in the template; the template changes only with the entity document, by revision.">a card
 that needs a condition kind, a mutator, an event name, or a container the
-rosters lack is making an engineering demand. The rule: <b>a content piece
-whose demands are not all ruled is not authorable</b>; the demand surfaces for
-ruling first, and the ruling lands in AMENDMENTS.html. The dictionary records,
+rosters lack is making an engineering demand.<span class="iter">v1</span></mark> The rule: <b>a content piece
+whose demands are not all ruled is not authorable</b>; <s><mark class="conflict" title="EB §2: the template changes only with this document, by revision.">the demand surfaces for
+ruling first, and the ruling lands in AMENDMENTS.html<span class="iter">v1</span></mark></s> <ins>the demand surfaces for ruling first; a kind lands in Kind Rosters by Enrra's word, a stat or a container in the entity template by revision (Entity Types and Behaviors §2)</ins>. The dictionary records,
 per piece, exactly what it stands on — so every roster entry traces to the
 content that demanded it, and no mechanism enters through a card unseen.</p>
 
@@ -108,7 +120,7 @@ plan; a piece turns "approved" on Enrra's word.</p>
     <td>At its holder's moment, damages the unit carrying it, per its stacks;
         the damage carries the poison kind.</td>
     <td><code>houses_me</code> (Kind Rosters §1); the <code>act</code> event (Combat Frame
-        §6, signed); stacks as a stat on the status; the <code>poison</code>
+        §6, signed); <s><mark class="redundant" title="EB §12: the status kind bears stacks.">stacks as a stat on the status</mark></s>; the <code>poison</code>
         mutator — damage per the holder's stacks, carrying the poison kind
         (roster growth, BRIEFS.html B36: the fixed-amount damage mutator
         cannot speak "per its stacks").</td>
@@ -116,17 +128,17 @@ plan; a piece turns "approved" on Enrra's word.</p>
   </tr>
   <tr>
     <td>Fireball</td><td>Spell</td>
-    <td>Damages a hand-picked enemy unit; buried by its play.</td>
-    <td><code>is_enemy</code>, <code>is_unit</code> (Kind Rosters §1); damage mutator; spell
-        burial (Core §6).</td>
+    <td><mark class="conflict" title="EB §12: the spell kind's burial is its own appointed effect, beside the play.">Damages a hand-picked enemy unit; buried by its play.<span class="iter">v2</span></mark></td>
+    <td><code>is_enemy</code>, <code>is_unit</code> (Kind Rosters §1); damage mutator; <s><mark class="redundant" title="EB §12: the spell kind's appointed effects are the play and the burial.">spell
+        burial (Core §6)<span class="iter">v1</span></mark></s>.</td>
     <td>proposed</td>
   </tr>
   <tr>
     <td>Hourglass</td><td>Relic</td>
     <td>When the player fields a unit, draw a card.</td>
-    <td><code>fielded</code> event (Core §2); <code>is_ally</code> (Kind Rosters §1); draw
-        mutator; <code>is_side</code> — the draw's recipient narrowed to the
-        holder's Side (roster growth, BRIEFS.html B36).</td>
+    <td><s><mark class="conflict" title="EB §12: fielded is roster growth beside an EntityCondition, as already ruled; not an event."><code>fielded</code> event (Core §2)<span class="iter">v3</span></mark></s>; <code>is_ally</code> (Kind Rosters §1); draw
+        mutator; <mark class="redundant" title="EB §6: an entity's side is the side entity bearing the same owner value; is_ally reads this."><code>is_side</code> — the draw's recipient narrowed to the
+        holder's Side (roster growth, BRIEFS.html B36)<span class="iter">v1</span></mark>.</td>
     <td>proposed</td>
   </tr>
 </table>
@@ -147,12 +159,12 @@ assets reused. Same rule: authorable only with every demand ruled.</p>
         it. (The journal's test relic; asset reused:
         <code>assets/relics/contagion_stone.png</code> by the id
         convention.)</td>
-    <td>The <code>damaged</code> event carrying the attacker as source (Core §8)
+    <td>The <code>damaged</code> event carrying the attacker as source <s>(Core §8)</s> <ins>(Core Residue, Events)</ins>
         and the victim as native target; the stamped request read by
-        <code>request_kind_is</code> strike (Core §9);
+        <code>request_kind_is</code> strike <s>(Core §9)</s> <ins>(Kind Rosters §1)</ins>;
         <code>is_ally</code>, <code>is_unit</code> (Kind Rosters §1);
-        <code>occasions_target</code> decision; status mutator; the Relic
-        holder road (entity, <code>relics</code> container, Genesis seat).</td>
+        <mark class="redundant" title="EB §9 targeting: without authored targeting, the AutoResolver delivers to the occasion's target."><code>occasions_target</code> decision<span class="iter">v1</span></mark>; status mutator; <s><mark class="conflict" title="EB §11: a relic is baked as its side's relics contents; no Genesis seat.">the Relic
+        holder road (entity, <code>relics</code> container, Genesis seat)</mark></s>.</td>
     <td>approved (Enrra, 2026-08-26 — authoring ordered)</td>
   </tr>
 </table>

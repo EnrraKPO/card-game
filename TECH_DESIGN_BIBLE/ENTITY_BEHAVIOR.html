@@ -98,6 +98,7 @@
     border: 1px solid var(--line); background: var(--surface); border-radius: 4px;
     padding: 0.8rem 1.2rem; margin-top: 2.4rem; font-size: 0.92rem;
   }
+  s { text-decoration: line-through; text-decoration-color: var(--warn); background: var(--warn-soft); border-radius: 3px; padding: 0.05em 0.3em; }
 </style>
 
 <div class="page">
@@ -175,7 +176,7 @@ is used.</p>
       invocation (§11).</li>
   <li>The catalogue is every definition, loaded before any fight.</li>
   <li>Loading validates every definition against the template through the
-      one generic parse driver (Core §9). An unknown key, a wrong type, or
+      one generic parse driver <s>(Core §9)</s><ins>(§9)</ins>. An unknown key, a wrong type, or
       a stat id the kind's entry does not list is refused loudly.</li>
   <li>A definition does not change while the game runs. A definition
       changed between runs reaches every entity built after the
@@ -420,10 +421,11 @@ is used.</p>
 
 <h3>The payload and the presentation names</h3>
 <ul>
-  <li>A mutator is one ask for change: deal damage, grant a status, move a
-      card (Mutation §4).</li>
-  <li>The payload is the effect's list of mutators, delivered whole to each
-      recipient. One delivery is the unit of issuance and the scope of the
+  <li>A mutator is <s>one ask for change: deal damage, grant a status, move a
+      card (Mutation §4).</s><ins>an intent for change that the write system turns into
+      requests (Mutation §4).</ins></li>
+  <li>The payload is the effect's list of mutators<s>, delivered whole to each
+      recipient</s>. One delivery is the unit of issuance and the scope of the
       holster (Mutation §9).</li>
   <li>An effect bears two presentation names, both authored, an absent one
       cueing nothing: the windup, cued before the delivery; the contact,
@@ -532,7 +534,7 @@ containers column lists what the entry adds.</p>
   <tr><th>Kind</th><th>Stats</th><th>Containers</th><th>Appointed effects</th></tr>
   <tr><td><code>game</code></td>
       <td><code>round</code>; the frame numbers
-          <code>starting_mana_capacity</code>, <code>mana_ramp</code>,
+          <s><code>starting_mana_capacity</code>,</s> <code>mana_ramp</code>,
           <code>turn_draw</code>, <code>opening_hand_size</code> (Combat
           Frame §4); the strike numbers <code>dodge_base</code>,
           <code>dodge_speed_rating</code>,
@@ -542,8 +544,9 @@ containers column lists what the entry adds.</p>
           <code>crit_multiplier</code>, <code>crit_multiplier_cap</code>
           (Mutation §7)</td>
       <td><code>sides</code></td>
-      <td>the six base rules: round count, untap, ramp, refill, draw,
-          shield recovery (Combat Frame §4)</td></tr>
+      <td>the <s>six</s> base rules: round count, untap, ramp, refill, draw,
+          shield recovery (Combat Frame §4)<ins>; the shuffle and the opening
+          hand (§11)</ins></td></tr>
   <tr><td><code>side</code></td>
       <td><code>mana</code>, <code>mana_capacity</code></td>
       <td><code>deck</code>, <code>hand</code>, <code>graveyard</code>,
