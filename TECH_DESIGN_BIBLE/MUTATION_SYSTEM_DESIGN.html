@@ -126,7 +126,7 @@
   <span>Authored: <b>2026-08-23</b></span>
   <span>Signed off: <b>2026-09-11</b></span>
   <span>Replaces: <b>MUTATION_INSTRUCTIONS.html (The Mutation of Facts III, retired to record)</b></span>
-  <span>Reference: <b>CORE_SYSTEM_DESIGN.html — <s><mark class="conflict" title="EB scope: a third document rules entity behavior.">one system, two documents</mark></s></b></span>
+  <span>Reference: <b><s>CORE_SYSTEM_DESIGN.html —</s> <ins>Entity Types and Behaviors · Core Residue</ins> <s><mark class="conflict" title="EB scope: a third document rules entity behavior.">one system, two documents</mark></s></b></span>
 </div>
 
 <p>Scope: the write machinery — how the game changes its facts. The mutator, the
@@ -289,7 +289,7 @@ by one road: its trigger.</mark></s></p>
 <p><s><mark class="redundant" title="EB §9: the payload is the effect's list of mutators.">The payload is a bare typed list on the effect — a bundle of mutators delivered
 together:</mark></s></p>
 <pre><s><mark class="redundant" title="EB §9 payload: the effect's list of mutators.">var payload: Array[Mutator]<span class="iter">v4</span></mark></s></pre>
-<p><s><mark class="conflict" title="EB §9: parse is the one generic driver; no effect-specific parser.">Parse validation belongs to the effect's parser</mark></s>, delivery belongs to the effect's act. <s><mark class="redundant" title="EB §9 payload.">One delivery of a payload is the
+<p><s><mark class="conflict" title="EB §9: parse is the one generic driver; no effect-specific parser.">Parse validation belongs to the effect's parser</mark></s><s>, delivery belongs to the effect's act.</s> <ins>Delivery belongs to the effect's act.</ins> <s><mark class="redundant" title="EB §9 payload.">One delivery of a payload is the
 unit of issuance and the scope of the holster (§9).</mark></s></p>
 <p><mark class="redundant" title="EB §9 the authored form: a payload entry."><b>The authored form</b> is a <code>"payload"</code> array on the effect. Each
 entry names one mutator: a string where the mutator takes no authored parameters
@@ -333,8 +333,7 @@ mutator's kind.</p>
 <p>A mutator exists for each way the game asks for change. Every effect's payload names its mutators in markup; the kinds are the vocabulary code supplies (Entity Types and Behaviors §1). The complete roster is the Kind
 Rosters document's.</p>
 <p><s><mark class="redundant" title="EB §9 the authored form: every parameter required.">Every roster parameter is required and typed: an authored entry states every
-parameter of its mutator, and an entry omitting one fails parse</mark></s> <mark class="redundant" title="EB §9 authored form: a payload entry names the mutator with its typed parameters, every parameter required.">— for
-example, a draw of
+parameter of its mutator, and an entry omitting one fails parse</mark></s> <mark class="redundant" title="EB §9 authored form: a payload entry names the mutator with its typed parameters, every parameter required."><s>— for example, a</s> <ins>A</ins> draw of
 one is authored <code>{"draw": {"count": 1}}</code>, a single grant
 <code>"stacks": 1</code>.<span class="iter">v10</span></mark> <s><mark class="conflict" title="EB §5: a stat is a float under a StringName id.">Identifiers are <code>StringName</code>, quantities
 <code>int</code>.<span class="iter">v2</span></mark></s> <ins>Identifiers are <code>StringName</code>; a quantity written to a stat is a float (Entity Types and Behaviors §5); a count is an <code>int</code>.</ins></p>
@@ -345,8 +344,8 @@ Instead, every issuance receives the same closed set of facts. The plate carries
 two:<span class="iter">v5</span></mark></p>
 <ul>
   <li><mark class="redundant" title="EB §9: the occasion."><b>The occasion</b> — the event that fired the effect.</mark></li>
-  <li><mark class="redundant" title="EB §9: the holder."><b>The holder</b> — who holds the firing effect.</mark> <s><mark class="redundant" title="EB §4: an entity holds the world reference.">The world is reached
-      through the holder's world back-reference (Core §1)</mark></s>, and every question
+  <li><mark class="redundant" title="EB §9: the holder."><b>The holder</b> — who holds the firing effect.</mark> <mark class="redundant" title="EB §4: an entity holds the world reference.">The world is reached
+      through the holder's world back-reference <s>(Core §1)</s> <ins>(Entity Types and Behaviors §4)</ins></mark>, and every question
       about game state is answerable through it — which is what lets the plate
       stay closed.</li>
 </ul>
@@ -488,7 +487,7 @@ whatever facts earlier deliveries committed. Mid-walk reads see earlier commits 
 that is what the delivery order (§11) fixes.</p>
 <p><b>No event is dispatched at its own commit.</b> Events wait in the <b>holster</b>
 — the payload's container of pending events — and fire together once the payload's
-last mutation has resolved. <s><mark class="redundant" title="EB §9 payload: one delivery is the unit of issuance and the scope of the holster.">One holster per payload delivery, owned by the cascade<span class="iter">v6</span></mark></s>:
+last mutation has resolved. <mark class="redundant" title="EB §9 payload: one delivery is the unit of issuance and the scope of the holster.">One holster per payload delivery, owned by the cascade<span class="iter">v6</span></mark>:
 the cascade opens the delivery and creates the holster; after the act returns,
 the cascade fires the holster's events; the holster dies when its last event has
 fired and its consequences have unfolded. Nothing persists between deliveries.</p>
@@ -523,22 +522,22 @@ waits; the return chain carries events alone.</p>
 </ul>
 
 <h2><span class="secno">§11</span> The act</h2>
-<p>The effect performs its act as one method, <code>act(occasion) → events</code>, holding the run. <s><mark class="redundant" title="EB §9: the effect's three parts, each answering its question and holding no flow.">The triad's parts each answer one
-question — when, whom, what — and hold no flow</mark></s>; the act asks them in order and
+<p>The effect performs its act as one method, <code>act(occasion) → events</code>, holding the run. <mark class="redundant" title="EB §9: the effect's three parts, each answering its question and holding no flow.">The triad's parts each answer one
+question — when, whom, what — and hold no flow</mark>; the act asks them in order and
 tells presentation between the steps. The effect reaches the world through its holder; presentation is reached through the world's outlet (§10). No class outside the effect reads its targeting, its payload, or its presentation names; what crosses the seal is the trigger's answers and the act.</p>
 <p><b>The run, exactly:</b></p>
 <ol>
-  <li><s><mark class="redundant" title="EB §9 targeting: engage; an empty election ends the delivery.">Engage the effect's target resolution (Core §4). Unknowns settle here, in
+  <li><mark class="redundant" title="EB §9 targeting: engage; an empty election ends the delivery.">Engage the effect's target resolution <s>(Core §4)</s> <ins>(Entity Types and Behaviors §9)</ins>. Unknowns settle here, in
       the live flow: rolls draw from the world's seeded rng; the picker picks. An
-      empty election ends the delivery (Core §4)</mark></s>; <s><mark class="conflict" title="EB §9: an empty election ends the delivery; the fired ask travels the cascade like any event.">for an activated ask, an empty
+      empty election ends the delivery <s>(Core §4)</s></mark>; <s><mark class="conflict" title="EB §9: an empty election ends the delivery; the fired ask travels the cascade like any event.">for an activated ask, an empty
       election refuses the ask before payment.<span class="iter">v1</span></mark></s></li>
-  <li><s><mark class="redundant" title="EB §9 presentation names: the windup, cued before the delivery.">Cue the windup (the effect's windup presentation name, the recipients).<span class="iter">v1</span></mark></s></li>
+  <li><mark class="redundant" title="EB §9 presentation names: the windup, cued before the delivery.">Cue the windup (the effect's windup presentation name, the recipients).<span class="iter">v1</span></mark></li>
   <li>Deliver: first the payload's unique mutators, once
       each, recipient null (§4); then per-mutator-then-per-recipient — the payload
       list is the authored sequence, so its order dominates: each mutator speaks its
       full ask across all recipients before the next mutator begins. Requests flow to
       the engine as they are issued.</li>
-  <li><s><mark class="redundant" title="EB §9 presentation names: the contact, cued when it lands.">Cue the contact (the effect's contact presentation name, the recipients).<span class="iter">v1</span></mark></s> </li>
+  <li><mark class="redundant" title="EB §9 presentation names: the contact, cued when it lands.">Cue the contact (the effect's contact presentation name, the recipients).<span class="iter">v1</span></mark> </li>
   <li><mark class="conflict" title="EB §9 presentation names: two cue moments, the windup and the contact.">Cue the conclusion (the windup name closes).<span class="iter">v7</span></mark></li>
 </ol>
 <p><mark class="conflict" title="EB §9: each part holds no flow; two presentation names, the windup and the contact.">Each flow beat carries the acting holder beside the presentation name

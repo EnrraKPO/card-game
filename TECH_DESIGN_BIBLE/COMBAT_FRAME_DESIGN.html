@@ -110,7 +110,7 @@
 
 <p>Scope: the frame that drives one fight — the clock, the round and its spans,
 the base rules the clock's events engage, the activation order, the tap fact,
-<s><mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game.">and the fight's ending.<span class="iter">v3</span></mark></s> <s><mark class="conflict" title="EB scope: the entity system; a card is an entity of a kind that lists cost.">Everything the frame's events reach runs on the card
+<mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game.">and the fight's ending.<span class="iter">v3</span></mark> <s><mark class="conflict" title="EB scope: the entity system; a card is an entity of a kind that lists cost.">Everything the frame's events reach runs on the card
 system and the write system.<span class="iter">v2</span></mark></s></p>
 
 <h2><span class="secno">§1</span> The fight</h2>
@@ -125,8 +125,7 @@ defeat. When one act kills both kings, the fight is a defeat.</mark></s></p>
 <p>The clock is machinery embedded in the world, the frame's only moving part.
 It fires the frame's first-mover events (Mutation §2) and advances the round
 through its spans; <s><mark class="redundant" title="EB §1: every change of fact in a fight is an effect acting.">every change of fact it causes is performed by effects
-reacting through the road.<span class="iter">v1</span></mark></s> The clock decides two things alone: which event
-fires next, <s><mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game; its payload writes the ending.">and when the fight has ended (§7)</mark></s>.</p>
+reacting through the road.<span class="iter">v1</span></mark></s> The clock decides <s>two things alone:</s> <ins>one thing alone:</ins> which event fires next<s>,</s> <s><mark class="conflict" title="EB §12: the fight's ending is a base rule of the Game; its payload writes the ending.">and when the fight has ended (§7)</mark></s>.</p>
 
 <h2><span class="secno">§3</span> The round</h2>
 
@@ -175,14 +174,14 @@ Game stats, seeded from data and mutable through the road (Mutation §2):</mark>
 
 <p>The enemy commands first, then the player. Within its span, <s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names and fires its own ask event; no shared use_ability.">a
 commander fires the ask events the card system defines — <code>play</code>,
-<code>use_ability</code>, Move's ask among the latter — at will</mark></s>, each ask
+<code>use_ability</code>, Move's ask among the latter — at will</mark></s> <ins>a commander asks activatable-now, then fires (Entity Types and Behaviors §9), at will</ins>, each ask
 resolving in full before the next.</p>
 <ul>
   <li><b>The player's span</b> is served by the interaction layer: <s><mark class="conflict" title="EB §9 ActivationTrigger: the trigger itself mints and fires the ask event; the commander asks activatable-now, then fires.">the existing
-      hand, board, and moving UI fire the asks<span class="iter">v1</span></mark></s>; the span ends when the player
+      hand, board, and moving UI fire the asks<span class="iter">v1</span></mark></s> <ins>the existing hand, board, and moving UI command</ins>; the span ends when the player
       ends the turn.</li>
   <li><b>The enemy's span</b> is served by the enemy commander — <s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names its own ask event.">the encounter
-      engine behind the same ask vocabulary<span class="iter">v2</span></mark></s>; the span ends when the commander
+      engine behind the same ask vocabulary<span class="iter">v2</span></mark></s> <ins>the encounter engine</ins>; the span ends when the commander
       yields.</li>
 </ul>
 <p>A unit fielded during a command span acts in that same round's combat
@@ -207,8 +206,8 @@ statuses react to the moment through their own triggers, in gather order
 (Mutation §12)<span class="iter">v1</span></mark></s>.</p>
 
 <h3>The main action</h3>
-<p><s><mark class="conflict" title="EB §12: the main action is an appointed behavior of the unit kind, authored data.">The main action is fixed Unit machinery (Core §1) with the standard effect
-structure:</mark></s></p>
+<p><s><mark class="conflict" title="EB §12: the main action is an appointed behavior of the unit kind, authored data.">The main action is fixed Unit machinery (Core §1) with the standard effect
+structure:</mark></s> <ins>The main action is the unit kind's appointed effect (Entity Types and Behaviors §12):</ins></p>
 <ul>
   <li><b>Trigger:</b> event <code>act</code>; the route-<code>source</code> +
       <code>is_holder</code> entry; <s><mark class="conflict" title="EB §9: an effect carries exactly its authored conditions.">the baked condition that the holder is
@@ -216,8 +215,7 @@ structure:</mark></s></p>
   <li><mark class="conflict" title="EB §9 targeting: one target resolver, authored as decision plus conditions; the decisions are Kind Rosters §2."><b>Targeting:</b> the attack resolver — conditions narrowing to enemy
       units, the decision ranking by BoardGeometry's attack-preference
       comparator <s>(Core §3)</s> <ins>(Core Residue, The board's spatial model)</ins>, electing one.<span class="iter">v2</span></mark></li>
-  <li><b>Payload:</b> the <b>tap mutator</b> — <mark class="conflict" title="EB §10, §12: the main action's body is authored; its mutators are authorable kinds."><s>machinery only,</s> unique</mark> (Core
-      §4): <mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient; the targeting elects the recipient.">recipient null, it appoints its holder and concludes in a
+  <li><b>Payload:</b> the <b>tap mutator</b> — <mark class="conflict" title="EB §10, §12: the main action's body is authored; its mutators are authorable kinds."><s>machinery only,</s> unique</mark> <s>(Core §4)</s> <ins>(Mutation §4)</ins>: <mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient; the targeting elects the recipient.">recipient null, it appoints its holder and concludes in a
       StatMutationRequest setting <code>tapped</code><span class="iter">v1</span></mark> — then the strike
       mutator.</li>
 </ul>
@@ -227,7 +225,7 @@ this resolver's resolve phase, run at interactive idle for the previews
 (Core §4).<span class="iter">v1</span></mark></s></p>
 
 <h3>The tap fact</h3>
-<p><code>tapped</code> is a <s><mark class="conflict" title="EB §2, §5: the template entry lists a kind's stat ids in one list; no mutability classes.">public mutable</mark></s> <s><mark class="redundant" title="EB §12: tapped is among the unit kind's stats.">unit stat<span class="iter">v3</span></mark></s>: zero is untapped, above
+<p><code>tapped</code> is a <s><mark class="conflict" title="EB §2, §5: the template entry lists a kind's stat ids in one list; no mutability classes.">public mutable</mark></s> <mark class="redundant" title="EB §12: tapped is among the unit kind's stats.">unit stat<span class="iter">v3</span></mark>: zero is untapped, above
 zero is tapped; its arithmetic floors at zero (Mutation §8). It is spent by
 the main action's tap mutator and by tap-priced ability costs
 (PayCostProcedure, Mutation §7), and cleared by the untap rule at the round's
@@ -247,8 +245,8 @@ existing combat-end seam.<span class="iter">v3</span></mark></p>
 by the world's seeded rng, each opening hand of the seeded size built directly
 into its <code>hand</code> container, each side's <code>mana_capacity</code>
 and <code>mana</code> seeded to the starting capacity, kings and any authored
-starting units housed on their slots.</mark></s> <s><mark class="redundant" title="EB §11: that one bake builds every starting entity; then the first event fires.">The first
-<code>round_started</code> is the first event ever fired.<span class="iter">v1</span></mark></s></p>
+starting units housed on their slots.</mark></s> <ins>The fight starts as one bake of the game definition (Entity Types and Behaviors §11).</ins> <mark class="redundant" title="EB §11: that one bake builds every starting entity; then the first event fires.">The first
+<code>round_started</code> is the first event ever fired.<span class="iter">v1</span></mark></p>
 
 <h2><span class="secno">§9</span> The frame's events</h2>
 
