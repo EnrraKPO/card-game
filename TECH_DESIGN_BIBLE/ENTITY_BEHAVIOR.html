@@ -106,10 +106,10 @@
 <span class="eyebrow">Development instructions · the entity system</span>
 <h1>Entity Types and Behaviors</h1>
 <div class="ribbon">
-  <span class="status-chip">Pending signature</span>
+  <span class="status-chip">Signed</span>
   <span>Authored: <b>2026-09-06</b></span>
   <span>Replaces: <b>the signed draft of 2026-08-30</b></span>
-  <span>Reference: <b>Core System Design · Mutation System Design · Combat Frame Design · Kind Rosters</b></span>
+  <span>Reference: <b>Mutation System Design · Combat Frame Design · Kind Rosters · Core Residue</b></span>
 </div>
 
 <p>Scope: the entity system — the template, the definition, the entity, its
@@ -176,7 +176,7 @@ is used.</p>
       invocation (§11).</li>
   <li>The catalogue is every definition, loaded before any fight.</li>
   <li>Loading validates every definition against the template through the
-      one generic parse driver <s>(Core §9)</s><ins>(§9)</ins>. An unknown key, a wrong type, or
+      one generic parse driver (§9). An unknown key, a wrong type, or
       a stat id the kind's entry does not list is refused loudly.</li>
   <li>A definition does not change while the game runs. A definition
       changed between runs reaches every entity built after the
@@ -421,11 +421,9 @@ is used.</p>
 
 <h3>The payload and the presentation names</h3>
 <ul>
-  <li>A mutator is <s>one ask for change: deal damage, grant a status, move a
-      card (Mutation §4).</s><ins>an intent for change that the write system turns into
-      requests (Mutation §4).</ins></li>
-  <li>The payload is the effect's list of mutators<s>, delivered whole to each
-      recipient</s>. One delivery is the unit of issuance and the scope of the
+  <li>A mutator is an intent for change that the write system turns into
+      requests (Mutation §4).</li>
+  <li>The payload is the effect's list of mutators. One delivery is the unit of issuance and the scope of the
       holster (Mutation §9).</li>
   <li>An effect bears two presentation names, both authored, an absent one
       cueing nothing: the windup, cued before the delivery; the contact,
@@ -534,7 +532,7 @@ containers column lists what the entry adds.</p>
   <tr><th>Kind</th><th>Stats</th><th>Containers</th><th>Appointed effects</th></tr>
   <tr><td><code>game</code></td>
       <td><code>round</code>; the frame numbers
-          <s><code>starting_mana_capacity</code>,</s> <code>mana_ramp</code>,
+           <code>mana_ramp</code>,
           <code>turn_draw</code>, <code>opening_hand_size</code> (Combat
           Frame §4); the strike numbers <code>dodge_base</code>,
           <code>dodge_speed_rating</code>,
@@ -544,9 +542,9 @@ containers column lists what the entry adds.</p>
           <code>crit_multiplier</code>, <code>crit_multiplier_cap</code>
           (Mutation §7)</td>
       <td><code>sides</code></td>
-      <td>the <s>six</s> base rules: round count, untap, ramp, refill, draw,
-          shield recovery (Combat Frame §4)<ins>; the shuffle and the opening
-          hand (§11)</ins></td></tr>
+      <td>the base rules: round count, untap, ramp, refill, draw,
+          shield recovery (Combat Frame §4); the shuffle and the opening
+          hand (§11)</td></tr>
   <tr><td><code>side</code></td>
       <td><code>mana</code>, <code>mana_capacity</code></td>
       <td><code>deck</code>, <code>hand</code>, <code>graveyard</code>,
@@ -615,7 +613,7 @@ containers column lists what the entry adds.</p>
 </ul>
 
 <div class="signature">
-  <b>Signature:</b> pending — Enrra.
+  <b>Signature:</b> Sign off explicitly deferred to Claude by Enrra. Signed off by Claude on 2026-12-07. Exception: this document is transitioning out of ruling.
 </div>
 
 </div>

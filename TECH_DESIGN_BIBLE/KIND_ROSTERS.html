@@ -100,102 +100,83 @@
 <div class="ribbon">
   <span class="status-chip">Signed</span>
   <span>Authored: <b>2026-08-27</b></span>
-  <span><s><mark class="conflict" title="EB scope: the entity system's mechanics are Entity Types and Behaviors'.">Mechanics: <b>Core System Design · Mutation System Design</b><span class="iter">v3</span></mark></s> <ins>Mechanics: <b>Entity Types and Behaviors · Mutation System Design · Core Residue</b></ins></span>
+  <span> Mechanics: <b>Entity Types and Behaviors · Mutation System Design · Core Residue</b></span>
 </div>
 
-<p>The registry of concrete kinds populating the system's extensible families.
-<s><mark class="conflict" title="EB §9 states the condition families and the targeting's mechanics; EB scope rules the entity system.">The designs define each family's mechanics — its signature, how a kind enters,
-the combination vocabulary — and appoint no exhaustive population;<span class="iter">v7</span></mark></s> <mark class="conflict" title="EB §7, §8, §9, §12 mint kinds absent from these rosters: has_tag, has_component, stat_vs_stat, owner, ActivationEventData, the Move ask.">this
-document holds the population. A kind enters here only by Enrra's word.<span class="iter">v2</span></mark>
-<s><mark class="conflict" title="EB §10, §12: the appointed effects are behaviors authored in the Tool; their kinds are authored vocabulary."><b>Machinery</b> marks a kind constructed in code by the type machinery or the
-engine, absent from the authored vocabulary; every other kind is authorable.</mark></s></p>
+<p>The registry of concrete kinds populating the system's extensible families. This document holds the population. A kind enters here only by Enrra's word.
+</p>
 
 <h2><span class="secno">§1</span> Conditions</h2>
-<p><s><mark class="conflict" title="EB §9 states the condition families, routes, negation, and parse; EB scope rules entity behavior.">Mechanics: Core §9 (families, seats, routes, negation, parse).<span class="iter">v3</span></mark></s> <ins>Mechanics: Entity Types and Behaviors §9 (families, routes, negation, parse).</ins></p>
+<p> Mechanics: Entity Types and Behaviors §9 (families, routes, negation, parse).</p>
 
 <table>
   <tr><th>Kind</th><th>Family</th><th>Members</th><th>Purpose</th></tr>
   <tr><td><code>is_holder</code></td><td>Entity</td><td>—</td>
-      <td><s><mark class="conflict" title="EB §9: the holder is the entity whose effect is asking; no plate.">True when the subject is the plate's holder.<span class="iter">v1</span></mark></s> <ins>True when the subject is the effect's holder.</ins> <s><mark class="conflict" title="EB §9 ActivationTrigger: the trigger holds only when the occasion carries this trigger, by reference identity.">Under route
-      <code>source</code>, the discriminating condition of every play and every
-      ability; the source fetch is the route's work.</mark></s></td></tr>
+      <td> True when the subject is the effect's holder. </td></tr>
   <tr><td><code>has_status</code></td><td>Entity</td><td><code>status_id</code></td>
-      <td><mark class="redundant" title="EB §12: a status lives in its holder's contained.">True when the subject's <code>contained</code> holds a Status of that
-      id.<span class="iter">v5</span></mark></td></tr>
+      <td>True when the subject's <code>contained</code> holds a Status of that
+      id.</td></tr>
   <tr><td><code>is_ally</code></td><td>Entity</td><td>—</td>
-      <td><s><mark class="conflict" title="EB §6: is_ally reads the owner value; allies share it; every entity bears one.">The subject's allegiance compared to the holder's — true when both
-      are stated and the same. An entity of no side is nobody's ally.</mark></s> <ins>True when the subject's owner value is the holder's (Entity Types and Behaviors §6).</ins></td></tr>
+      <td> True when the subject's owner value is the holder's (Entity Types and Behaviors §6).</td></tr>
   <tr><td><code>is_enemy</code></td><td>Entity</td><td>—</td>
-      <td><s><mark class="conflict" title="EB §6: is_enemy reads the owner value; enemies differ; every entity bears one.">The subject's allegiance compared to the holder's — true when both
-      are stated and different. An entity of no side is nobody's enemy.</mark></s> <ins>True when the subject's owner value differs from the holder's (Entity Types and Behaviors §6).</ins></td></tr>
-  <tr><td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check."><code>is_unit</code></mark></td><td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check.">Entity</mark></td><td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check.">—</mark></td>
-      <td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check."><s>A type check.</s> <ins>A kind check.</ins></mark></td></tr>
-  <tr><td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check."><code>is_side</code></mark></td><td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check.">Entity</mark></td><td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check.">—</mark></td>
-      <td><mark class="conflict" title="EB §2: the kind is a value on one class; a kind check."><s>A type check.</s> <ins>A kind check.</ins></mark></td></tr>
+      <td> True when the subject's owner value differs from the holder's (Entity Types and Behaviors §6).</td></tr>
+  <tr><td><code>is_unit</code></td><td>Entity</td><td>—</td>
+      <td> A kind check.</td></tr>
+  <tr><td><code>is_side</code></td><td>Entity</td><td>—</td>
+      <td> A kind check.</td></tr>
   <tr><td><code>houses_me</code></td><td>Entity</td><td>—</td>
       <td>True when the subject owns the container housing the holder — a
       status's read of the unit carrying it.</td></tr>
   <tr><td><code>name_is</code></td><td>EventData</td><td><code>role</code>, <code>name</code></td>
       <td>True when the occasion carries a NameEventData of that role bearing
-      that name. <s><mark class="conflict" title="EB §9 ActivationTrigger: no ability-name condition; discrimination is by reference identity.">The kind of the baked ability-name condition.</mark></s></td></tr>
+      that name. </td></tr>
   <tr><td><code>request_kind_is</code></td><td>EventData</td><td><code>name</code></td>
       <td>True when the occasion's stamped RequestEventData carries a request
       whose <code>mutator_kind</code> is the name. Deeper request-reading
       enters when content asks.</td></tr>
-  <tr><td><ins><code>has_tag</code></ins></td><td><ins>Entity</ins></td><td><ins><code>tag</code></ins></td><td><ins>True when the subject bears the tag (Entity Types and Behaviors §7).</ins></td></tr>
-  <tr><td><ins><code>has_component</code></ins></td><td><ins>Entity</ins></td><td><ins><code>component</code>, <code>count</code></ins></td><td><ins>True when the subject's definition composition holds the component at least count times (Entity Types and Behaviors §8).</ins></td></tr>
-  <tr><td><ins><code>stat_vs_stat</code></ins></td><td><ins>Entity</ins></td><td><ins><code>left</code>, <code>op</code>, <code>right</code></ins></td><td><ins>Compares the subject's left stat to its right stat by the op (Entity Types and Behaviors §9).</ins></td></tr>
-  <tr><td><ins><code>stat_compare</code></ins></td><td><ins>Entity</ins></td><td><ins><code>stat</code>, <code>op</code>, <code>value</code></ins></td><td><ins>Compares the subject's stat to the value by the op (Core Residue, Conditions).</ins></td></tr>
-  <tr><td><ins><code>owner_is</code></ins></td><td><ins>Entity</ins></td><td><ins><code>owner</code></ins></td><td><ins>True when the subject's owner value is the member's (Entity Types and Behaviors §12).</ins></td></tr>
-  <tr><td><ins><code>fielded</code></ins></td><td><ins>Entity</ins></td><td><ins>—</ins></td><td><ins>True when the subject is housed in a slot's <code>slotted_unit</code> (Entity Types and Behaviors §12).</ins></td></tr>
+  <tr><td><code>has_tag</code></td><td>Entity</td><td><code>tag</code></td><td>True when the subject bears the tag (Entity Types and Behaviors §7).</td></tr>
+  <tr><td><code>has_component</code></td><td>Entity</td><td><code>component</code>, <code>count</code></td><td>True when the subject's definition composition holds the component at least count times (Entity Types and Behaviors §8).</td></tr>
+  <tr><td><code>stat_vs_stat</code></td><td>Entity</td><td><code>left</code>, <code>op</code>, <code>right</code></td><td>Compares the subject's left stat to its right stat by the op (Entity Types and Behaviors §9).</td></tr>
+  <tr><td><code>stat_compare</code></td><td>Entity</td><td><code>stat</code>, <code>op</code>, <code>value</code></td><td>Compares the subject's stat to the value by the op (Core Residue, Conditions).</td></tr>
+  <tr><td><code>owner_is</code></td><td>Entity</td><td><code>owner</code></td><td>True when the subject's owner value is the member's (Entity Types and Behaviors §12).</td></tr>
+  <tr><td><code>fielded</code></td><td>Entity</td><td>—</td><td>True when the subject is housed in a slot's <code>slotted_unit</code> (Entity Types and Behaviors §12).</td></tr>
 </table>
 
-<p><mark class="conflict" title="EB §9: an effect carries exactly its authored conditions; the appointed effects are authored behaviors, so their conditions are authorable kinds."><s><b>Machinery conditions</b>, housed together, each still a Condition:</s> <ins>Further conditions, authorable; their roster rows — names and members — enter with the authoring of the behaviors that use them:</ins>
+<p> Further conditions, authorable; their roster rows — names and members — enter with the authoring of the behaviors that use them:
 affordability (the cost within open mana; a tap price is affordable while the
 holder is untapped), holder-in-hand, untapped, is-a-slot, vacant-slot,
-fielded (housed in a slot's <code>slotted_unit</code>), is-a-side.</mark></p>
+fielded (housed in a slot's <code>slotted_unit</code>), is-a-side.</p>
 
 <h2><span class="secno">§2</span> Resolver decisions</h2>
-<p><s><mark class="conflict" title="EB §9 targeting states resolve and engage, the unknowns, and the empty election.">Mechanics: Core §4 (the resolver's two phases, unknowns, empty election).<span class="iter">v3</span></mark></s> <ins>Mechanics: Entity Types and Behaviors §9 (the targeting: resolve and engage, the empty election).</ins></p>
+<p> Mechanics: Entity Types and Behaviors §9 (the targeting: resolve and engage, the empty election).</p>
 
 <table>
   <tr><th>Kind</th><th>Members</th><th>Purpose</th></tr>
   <tr><td>nearest</td><td>—</td>
       <td>Ranks by the symmetric distance from the holder's standing, electing
-      the single nearest candidate. <s><mark class="conflict" title="EB §6: a slot holds no coordinate; position follows from its index in the board container, mapped by BoardGeometry; no address.">Deterministic; ties break by address in
-      reading order.<span class="iter">v3</span></mark></s> <ins>Deterministic; ties break by BoardGeometry's grid position, in reading order.</ins> A candidate standing nowhere falls out.</td></tr>
+      the single nearest candidate. Deterministic; ties break by BoardGeometry's grid position, in reading order. A candidate standing nowhere falls out.</td></tr>
   <tr><td>random</td><td>—</td>
-      <td>Elects one candidate uniformly. <s><mark class="redundant" title="EB §9 targeting: engage commits; rolls draw from the world's seeded rng.">The roll settles at engagement, from
-      the world's seeded rng.<span class="iter">v1</span></mark></s></td></tr>
+      <td>Elects one candidate uniformly. </td></tr>
   <tr><td>stat_ranked</td><td><code>stat</code>, <code>rank</code></td>
       <td>Ranks by a stat, electing the single highest or lowest bearer.
-      Deterministic; ties break to the earliest candidate; <s><mark class="conflict" title="EB §5: the bearer refuses, loudly, a read of an id it does not bear.">a candidate not
-      bearing the stat falls out.<span class="iter">v2</span></mark></s></td></tr>
+      Deterministic; ties break to the earliest candidate.</td></tr>
   <tr><td>hand_pick</td><td>—</td>
-      <td><mark class="redundant" title="EB §9 targeting: engage commits; the picker asks the player.">Consults the player through the world's picker seam; the pick
-      settles at engagement.<span class="iter">v1</span></mark> <mark class="redundant" title="EB §9 targeting.">A declined pick yields an empty election</mark> — <s><mark class="redundant" title="EB §9 targeting: an empty election ends the delivery; a declined pick is an empty election.">for an
-      activated ask, the ask ends whole, unpaid.<span class="iter">v2</span></mark></s></td></tr>
+      <td>Consults the player through the world's picker seam; the pick
+      settles at engagement. A declined pick yields an empty election.</td></tr>
   <tr><td>occasions_target</td><td>—</td>
-      <td><mark class="redundant" title="EB §9 targeting: the AutoResolver's recipient is the occasion's target.">The stock derivation: takes the target carried in the occasion's
-      core as its own, kept to the narrowed field.<span class="iter">v2</span></mark></td></tr>
-  <tr><td><mark class="conflict" title="EB §12: the main action is an appointed behavior, authored; its decision is authored vocabulary.">attack <s><i>(machinery)</i></s></mark></td><td><mark class="conflict" title="EB §12: the main action is an appointed behavior, authored; its decision is authored vocabulary.">—</mark></td>
+      <td>The stock derivation: takes the target carried in the occasion's
+      core as its own, kept to the narrowed field.</td></tr>
+  <tr><td>attack </td><td>—</td>
       <td>The main action's fixed targeting: ranks by BoardGeometry's
-      attack-preference comparator, electing one. <mark class="conflict" title="EB §6: a slot holds no coordinate; position follows from index in the board container, mapped by BoardGeometry.">Ties break by row then
-      column.<span class="iter">v4</span></mark></td></tr>
-  <tr><td><mark class="conflict" title="EB §12: the base rules' bodies are authored forms; their decision is authored vocabulary.">all <s><i>(machinery)</i></s></mark></td><td><mark class="conflict" title="EB §12: the base rules' bodies are authored forms; their decision is authored vocabulary.">—</mark></td>
-      <td>Elects the narrowed field whole — the base rules' decision; <mark class="conflict" title="EB §9 payload: one delivery is the unit of issuance, per recipient.">a
-      delivery walks every recipient.<span class="iter">v2</span></mark></td></tr>
-  <tr><td><mark class="conflict" title="EB §12: the burial is an appointed behavior, authored; its decision is authored vocabulary.">holder <s><i>(machinery)</i></s></mark></td><td><mark class="conflict" title="EB §12: the burial is an appointed behavior, authored; its decision is authored vocabulary.">—</mark></td>
-      <td><s><mark class="conflict" title="EB §12: the burial is an appointed behavior, authored; its decision is authored vocabulary.">Elects the plate's holder — the spell burial's resolver.</mark></s> <ins>Elects the effect's holder — the spell burial's resolver.</ins></td></tr>
-  <tr><td><s><mark class="conflict" title="EB §10, §12: no Card type; the play is a behavior whose targeting default is an input default.">game <i>(machinery)</i></mark></s></td><td><s><mark class="conflict" title="EB §10, §12: no Card type; the play is a behavior whose targeting default is an input default.">—</mark></s></td>
-      <td><s><mark class="conflict" title="EB §10, §12: no Card type; the play is a behavior whose targeting default is an input default.">Automatic targeting of the Game — the Card type's play-targeting
-      fact.</mark></s></td></tr>
+      attack-preference comparator, electing one. Ties break by row then
+      column.</td></tr>
+  <tr><td>all </td><td>—</td>
+      <td>Elects the narrowed field whole — the base rules' decision; a
+      delivery walks every recipient.</td></tr>
+  <tr><td>holder </td><td>—</td>
+      <td> Elects the effect's holder — the spell burial's resolver.</td></tr>
 </table>
 
-<p><s><mark class="redundant" title="EB §9 targeting: the AutoResolver.">The <b>AutoResolver</b> is the fallback resolver of an effect authored
-without a targeting block: it resolves as the target carried in context,
-falling back to the Game where none is found. No conditions, nothing
-unknown.</mark></s></p>
 
 <h2><span class="secno">§3</span> Mutators</h2>
 <p>Mechanics: Mutation §4 (kind, unique, addressing, lifecycle).</p>
@@ -211,45 +192,41 @@ unknown.</mark></s></p>
   <tr><td><code>strike</code></td><td>—</td>
       <td>Asks that the recipient be struck; the striker is the holder.</td></tr>
   <tr><td><code>draw</code></td><td><code>{"count"}</code></td>
-      <td><mark class="redundant" title="EB §12: a card off the board lives in its side's deck, hand, or graveyard.">Asks the deck's top cards to hand — one request per card, target the
-      drawn card, recipient the drawing side.<span class="iter">v8</span></mark> A shorter deck yields the draws
+      <td>Asks the deck's top cards to hand — one request per card, target the
+      drawn card, recipient the drawing side. A shorter deck yields the draws
       that exist.</td></tr>
   <tr><td><code>poison</code></td><td>—</td>
       <td>The Poison status's periodic ask: damages the recipient per the
-      holder's stacks, the damage carrying the poison kind. <s><mark class="redundant" title="EB §12: the status kind bears stacks; EB §9: every situational fact reaches the effect at evaluation.">Stacks are a fact
-      of the holding status, read at issuance.<span class="iter">v6</span></mark></s></td></tr>
-  <tr><td><code>pay</code> <mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(<s>machinery,</s> unique)</i><span class="iter">v1</span></mark></td><td>—</td>
-      <td><mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient; no run outside the walk.">Runs once per delivery, before the walk; appoints the holder's side,
-      whose mana pays.<span class="iter">v2</span></mark> <s><mark class="conflict" title="EB §9 ActivationTrigger: the ask event is named by the trigger's event member; no ability name rides.">The engaged event's name derives from the occasion —
-      <code>play_engaged</code> / <code>ability_used</code>, the ability's
-      name carried forward.</mark></s> <ins>Its payment produces the engaged event; the play's is <code>play_engaged</code> (Core Residue, The play).</ins></td></tr>
-  <tr><td><code>placement</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
-      <td><s><mark class="conflict" title="EB §10, §12: the play is an appointed behavior; its payload is authored.">The unit play's baked substantive:</mark></s> the play's resolver elects the
-      slot — the destination target — and <mark class="redundant" title="EB §12: a unit on the board lives in a slot's slotted_unit.">the mutator introduces the holder as
-      cargo, container <code>slotted_unit</code>.<span class="iter">v4</span></mark></td></tr>
-  <tr><td><code>move_unit</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
-      <td><s><mark class="conflict" title="EB §12: Move is an appointed effect with an ActivationTrigger; no ability mechanism.">The Move ability's carrier</mark></s> <ins>The Move effect's carrier</ins> — the same operation as the placement,
+      holder's stacks, the damage carrying the poison kind. </td></tr>
+  <tr><td><code>pay</code> <i>(unique)</i></td><td>—</td>
+      <td>Runs once per delivery, before the walk; appoints the holder's side,
+      whose mana pays. Its payment produces the engaged event; the play's is <code>play_engaged</code> (Core Residue, The play).</td></tr>
+  <tr><td><code>placement</code> </td><td>—</td>
+      <td>The play's resolver elects the
+      slot — the destination target — and the mutator introduces the holder as
+      cargo, container <code>slotted_unit</code>.</td></tr>
+  <tr><td><code>move_unit</code> </td><td>—</td>
+      <td> The Move effect's carrier — the same operation as the placement,
       each its own stake.</td></tr>
-  <tr><td><code>bury</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
+  <tr><td><code>bury</code> </td><td>—</td>
       <td>Asks the recipient's burial; its request targets the
       recipient.</td></tr>
-  <tr><td><code>tap</code> <mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(<s>machinery,</s> unique)</i><span class="iter">v1</span></mark></td><td>—</td>
-      <td><mark class="conflict" title="EB §9 payload: the list of mutators is delivered whole to each recipient; the targeting elects the recipient.">Appoints its holder; sets <code>tapped</code> — the main action's
-      spend.<span class="iter">v4</span></mark></td></tr>
-  <tr><td><code>untap</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
+  <tr><td><code>tap</code> <i>(unique)</i></td><td>—</td>
+      <td>Appoints its holder; sets <code>tapped</code> — the main action's
+      spend.</td></tr>
+  <tr><td><code>untap</code> </td><td>—</td>
       <td>The untap rule's ask: clears the recipient's spent taps in one
       request.</td></tr>
-  <tr><td><code>ramp</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
-      <td>The ramp rule's ask: <mark class="redundant" title="EB §12: mana_ramp is a game stat, mana_capacity a side stat; EB §9: every situational fact reaches the effect at evaluation.">raises the recipient side's
+  <tr><td><code>ramp</code> </td><td>—</td>
+      <td>The ramp rule's ask: raises the recipient side's
       <code>mana_capacity</code> by the Game's <code>mana_ramp</code>, read at
-      issuance.<span class="iter">v7</span></mark> Capacity is uncapped.</td></tr>
-  <tr><td><code>refill</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
-      <td>The refill rule's ask: <mark class="redundant" title="EB §12: the side entry's stats mana and mana_capacity.">raises the recipient side's <code>mana</code>
-      to capacity — a raise, never a drain.<span class="iter">v8</span></mark></td></tr>
-  <tr><td><code>shield_recovery</code> <s><mark class="conflict" title="EB §10, §12: the appointed effects and the base rules are authored forms; their mutators are authored vocabulary, not machinery."><i>(machinery)</i><span class="iter">v1</span></mark></s></td><td>—</td>
+      issuance. Capacity is uncapped.</td></tr>
+  <tr><td><code>refill</code> </td><td>—</td>
+      <td>The refill rule's ask: raises the recipient side's <code>mana</code>
+      to capacity — a raise, never a drain.</td></tr>
+  <tr><td><code>shield_recovery</code> </td><td>—</td>
       <td>The shield recovery rule's ask: raises the recipient unit's
-      <code>shield</code> to its authored value — a raise, never a drain; <s><mark class="redundant" title="EB §5: a listed id the definition gives no value seeds zero.">a
-      unit authored without shield recovers to nothing.<span class="iter">v6</span></mark></s></td></tr>
+      <code>shield</code> to its authored value — a raise, never a drain.</td></tr>
 </table>
 
 <h2><span class="secno">§4</span> Requests and procedures</h2>
@@ -268,60 +245,54 @@ its shape; the pair is one row.</p>
   <tr><td>Damage</td><td><code>amount</code></td>
       <td>Shield absorbs first, remainder to health.</td></tr>
   <tr><td>Status</td><td><code>status_id</code>, <code>stacks</code></td>
-      <td><mark class="redundant" title="EB §12: a status lives in its holder's contained; EB §11: mid-play existence bakes and hands the entity to the mint primitive.">A target not carrying the status has the object minted and inserted
+      <td>A target not carrying the status has the object minted and inserted
       into its <code>contained</code>; a carrying target has the stacks
-      added.<span class="iter">v3</span></mark></td></tr>
-  <tr><td><mark class="conflict" title="EB §12: Move names the appointed unit effect and its ask; here it names a request/procedure pair.">Move<span class="iter">v8</span></mark></td><td><code>cargo</code>, <code>container_name</code></td>
-      <td>Target the destination owner; <mark class="redundant" title="EB §6: a move is one procedure: remove from housing, then insert at destination.">removes the cargo from its housing,
-      inserts it into the target's named container.<span class="iter">v1</span></mark> Placement,
+      added.</td></tr>
+  <tr><td>Move</td><td><code>cargo</code>, <code>container_name</code></td>
+      <td>Target the destination owner; removes the cargo from its housing,
+      inserts it into the target's named container. Placement,
       movement. As T2 records it: at this scope no arrival event
       exists.</td></tr>
   <tr><td>Draw</td><td>—</td>
-      <td><mark class="redundant" title="EB §12: a card off the board lives in its side's deck, hand, or graveyard.">Target the drawn card — the moved entity is the target; moves it
-      from its deck to its side's hand.<span class="iter">v5</span></mark></td></tr>
+      <td>Target the drawn card — the moved entity is the target; moves it
+      from its deck to its side's hand.</td></tr>
   <tr><td>Bury</td><td>—</td>
-      <td><mark class="redundant" title="EB §12: a card off the board lives in its side's deck, hand, or graveyard.">Target the buried entity; places it in its side's graveyard.<span class="iter">v4</span></mark></td></tr>
+      <td>Target the buried entity; places it in its side's graveyard.</td></tr>
   <tr><td>PayCost</td><td><code>mana</code>, <code>tap</code>,
-      <mark class="conflict" title="EB §9 ActivationTrigger: the ask carries the trigger by reference; no ability name rides."><code>engaged_name</code>, <s><code>ability</code></s><span class="iter">v1</span></mark></td>
+      <code>engaged_name</code></td>
       <td>Commits the cost — mana down on the target side, tap spent on the
-      source — <mark class="conflict" title="EB §9 ActivationTrigger: no ability name rides the events.">and produces the engaged event<s>, the ability's name carried
-      forward</s>.</mark></td></tr>
+      source — and produces the engaged event.</td></tr>
 </table>
 
 <h2><span class="secno">§5</span> EventData shapes</h2>
-<p>Mechanics: <s>Core §8</s> <ins>Core Residue, Events</ins> (one class per shape of fact; purpose is a name).</p>
+<p>Mechanics: Core Residue, Events (one class per shape of fact; purpose is a name).</p>
 
 <table>
   <tr><th>Shape</th><th>Members</th><th>Purpose</th></tr>
   <tr><td>StatMutationEventData</td><td><code>stat</code>, <code>delta</code></td>
       <td>A committed stat write riding its event.</td></tr>
   <tr><td>NameEventData</td><td><code>role</code>, <code>name</code></td>
-      <td>A named fact: what the name means to the happening
-      <s><mark class="conflict" title="EB §9 ActivationTrigger: the ask carries the trigger by reference in ActivationEventData, not a name.">(<code>ability</code> among the roles)</mark></s>, and the name.</td></tr>
+      <td>A named fact: what the name means to the happening, and the name.</td></tr>
   <tr><td>RequestEventData</td><td><code>request</code></td>
       <td>The request at hand, stamped on every event originated from a
       mutation request path.</td></tr>
-  <tr><td><ins>ActivationEventData</ins></td><td><ins><code>trigger</code></ins></td><td><ins>The ActivationTrigger that fired the ask, by reference (Entity Types and Behaviors §9).</ins></td></tr>
+  <tr><td>ActivationEventData</td><td><code>trigger</code></td><td>The ActivationTrigger that fired the ask, by reference (Entity Types and Behaviors §9).</td></tr>
 </table>
 
 <h2><span class="secno">§6</span> Event names</h2>
-<p>Mechanics: <s>Core §8</s> <ins>Core Residue, Events</ins> (the event core, sources, accretion); <s><mark class="conflict" title="EB §9 ActivationTrigger: a commandable effect's trigger names its own ask event by its event member.">names enter when
-content asks.<span class="iter">v6</span></mark></s></p>
+<p>Mechanics: Core Residue, Events (the event core, sources, accretion).</p>
 
 <table>
   <tr><th>Name</th><th>Fired by</th><th>Purpose</th></tr>
   <tr><td><code>round_started</code></td><td>the clock</td>
-      <td>A round's open; <mark class="conflict" title="EB §12: the fight's ending is a base rule on died; EB §11: the shuffle and the opening hand are base rules on the first event.">the base rules trigger on it<span class="iter">v5</span></mark>. Source and target the
+      <td>A round's open; the base rules trigger on it. Source and target the
       Game.</td></tr>
   <tr><td><code>act</code></td><td>the clock</td>
       <td>The ask at each fielded unit in activation order; the main action
       triggers on it. Source the asked unit.</td></tr>
-  <tr><td><mark class="conflict" title="EB §9 ActivationTrigger: the ask event is named by the trigger's event member; EB states no engaged event."><code>play</code> / <code>play_engaged</code><span class="iter">v7</span></mark></td><td><s><mark class="conflict" title="EB §9 ActivationTrigger: the trigger itself mints and fires the ask event; the commander asks activatable-now, then fires.">the commander seam / PayCostProcedure<span class="iter">v1</span></mark></s> <ins>the play's ActivationTrigger, on command / PayCostProcedure</ins></td>
-      <td><mark class="conflict" title="EB §9 ActivationTrigger: the ask event is named by the trigger's event member; engagement is the targeting's engage phase, not an event.">The play's ask and its engagement. Ask source the played card;
-      engaged source the same entity.<span class="iter">v7</span></mark></td></tr>
-  <tr><td><s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names its own ask event and carries itself by reference in ActivationEventData."><code>use_ability</code> / <code>ability_used</code></mark></s></td><td><s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names its own ask event and carries itself by reference in ActivationEventData.">the activation surface / PayCostProcedure</mark></s></td>
-      <td><s><mark class="conflict" title="EB §9 ActivationTrigger: each commandable effect's trigger names its own ask event and carries itself by reference in ActivationEventData.">The ability's ask and its engagement, the ability's name riding both
-      as NameEventData.</mark></s></td></tr>
+  <tr><td><code>play</code> / <code>play_engaged</code></td><td> the play's ActivationTrigger, on command / PayCostProcedure</td>
+      <td>The play's ask and its engagement. Ask source the played card;
+      engaged source the same entity.</td></tr>
   <tr><td><code>damaged</code></td><td>DamageProcedure</td>
       <td>A damage resolution's fact event; target the damaged entity, the
       committed writes riding as StatMutationEventData.</td></tr>
@@ -331,12 +302,11 @@ content asks.<span class="iter">v6</span></mark></s></p>
       <td>A connecting strike's crit; target the defender.</td></tr>
   <tr><td><code>died</code></td><td>the WriteAuthority</td>
       <td>Health crossing to zero — every road produces it; target the dead
-      entity. <s><mark class="conflict" title="EB §12: each card kind authors its own burial; a spell's burial cannot trigger on died.">Burial triggers on it.<span class="iter">v5</span></mark></s> <ins>Unit burial triggers on it.</ins></td></tr>
+      entity. Unit burial triggers on it.</td></tr>
 </table>
 
 <div class="signoff">
-  <b>Signature:</b> <s>signed off — Enrra, 2026-08-27.</s>
-  <ins>Pending revision.</ins>
+  <b>Signature:</b> Sign off explicitly deferred to Claude by Enrra. Signed off by Claude on 2026-12-07. Exception: this document is transitioning out of ruling.
 </div>
 
 </div>
